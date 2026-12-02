@@ -1,61 +1,81 @@
-002380 size=300 status=400 len=0
-002380 size=120 status=400 len=0
-002380 size=60 status=200 len=19854
-002380 rows=60 oldest=2026-09-03
-004000 size=300 status=400 len=0
-004000 size=120 status=400 len=0
-004000 size=60 status=200 len=19863
-004000 rows=60 oldest=2026-09-03
-093050 size=300 status=400 len=0
-093050 size=120 status=400 len=0
-093050 size=60 status=200 len=19784
-093050 rows=60 oldest=2026-09-03
-000640 size=300 status=400 len=0
-000640 size=120 status=400 len=0
-000640 size=60 status=200 len=19710
-000640 rows=60 oldest=2026-09-03
-006730 size=300 status=400 len=0
-006730 size=120 status=400 len=0
-006730 size=60 status=200 len=20022
-006730 rows=60 oldest=2026-09-03
-029460 size=300 status=400 len=0
-029460 size=120 status=400 len=0
-029460 size=60 status=200 len=19855
-029460 rows=60 oldest=2026-09-03
-383800 size=300 status=400 len=0
-383800 size=120 status=400 len=0
-383800 size=60 status=200 len=19758
-383800 rows=60 oldest=2026-09-03
-007700 size=300 status=400 len=0
-007700 size=120 status=400 len=0
-007700 size=60 status=200 len=19473
-007700 rows=60 oldest=2026-09-03
-004690 size=300 status=400 len=0
-004690 size=120 status=400 len=0
-004690 size=60 status=200 len=19661
-004690 rows=60 oldest=2026-09-03
-012030 size=300 status=400 len=0
-012030 size=120 status=400 len=0
-012030 size=60 status=200 len=19950
-012030 rows=60 oldest=2026-09-03
-010780 size=300 status=400 len=0
-010780 size=120 status=400 len=0
-010780 size=60 status=200 len=19773
-010780 rows=60 oldest=2026-09-03
-452260 size=300 status=400 len=0
-452260 size=120 status=400 len=0
-452260 size=60 status=200 len=19940
-452260 rows=60 oldest=2026-09-03
-002030 size=300 status=400 len=0
-002030 size=120 status=400 len=0
-002030 size=60 status=200 len=19474
-002030 rows=60 oldest=2026-09-03
-121440 size=300 status=400 len=0
-121440 size=120 status=400 len=0
-121440 size=60 status=200 len=19558
-121440 rows=60 oldest=2026-09-03
-072710 size=300 status=400 len=0
-072710 size=120 status=400 len=0
-072710 size=60 status=200 len=19310
-072710 rows=60 oldest=2026-09-03
-... total requests 224, stocks with data 56/56
+002380 {} status=200 len=19854
+002380 {'page': 2} status=200 len=19854
+002380 {'pageNo': 2} status=200 len=19854
+002380 {'pageNum': 2} status=200 len=19854
+002380 paging failed at page 2
+002380 rows=60 oldest=2026-09-03 key=None
+004000 {} status=200 len=19863
+004000 {'page': 2} status=200 len=19863
+004000 {'pageNo': 2} status=200 len=19863
+004000 {'pageNum': 2} status=200 len=19863
+004000 paging failed at page 2
+004000 rows=60 oldest=2026-09-03 key=None
+093050 {} status=200 len=19784
+093050 {'page': 2} status=200 len=19784
+093050 {'pageNo': 2} status=200 len=19784
+093050 {'pageNum': 2} status=200 len=19784
+093050 paging failed at page 2
+093050 rows=60 oldest=2026-09-03 key=None
+000640 {} status=200 len=19710
+000640 {'page': 2} status=200 len=19710
+000640 {'pageNo': 2} status=200 len=19710
+000640 {'pageNum': 2} status=200 len=19710
+000640 paging failed at page 2
+000640 rows=60 oldest=2026-09-03 key=None
+006730 {} status=200 len=20022
+006730 {'page': 2} status=200 len=20022
+006730 {'pageNo': 2} status=200 len=20022
+006730 {'pageNum': 2} status=200 len=20022
+006730 paging failed at page 2
+006730 rows=60 oldest=2026-09-03 key=None
+029460 {} status=200 len=19855
+029460 {'page': 2} status=200 len=19855
+029460 {'pageNo': 2} status=200 len=19855
+029460 {'pageNum': 2} status=200 len=19855
+029460 paging failed at page 2
+029460 rows=60 oldest=2026-09-03 key=None
+383800 {} status=200 len=19758
+383800 {'page': 2} status=200 len=19758
+383800 {'pageNo': 2} status=200 len=19758
+383800 {'pageNum': 2} status=200 len=19758
+383800 paging failed at page 2
+383800 rows=60 oldest=2026-09-03 key=None
+007700 {} status=200 len=19473
+007700 {'page': 2} status=200 len=19473
+007700 {'pageNo': 2} status=200 len=19473
+007700 {'pageNum': 2} status=200 len=19473
+007700 paging failed at page 2
+007700 rows=60 oldest=2026-09-03 key=None
+004690 {} status=200 len=19661
+004690 {'page': 2} status=200 len=19661
+004690 {'pageNo': 2} status=200 len=19661
+004690 {'pageNum': 2} status=200 len=19661
+004690 paging failed at page 2
+004690 rows=60 oldest=2026-09-03 key=None
+012030 {} status=200 len=19950
+012030 {'page': 2} status=200 len=19950
+012030 {'pageNo': 2} status=200 len=19950
+012030 {'pageNum': 2} status=200 len=19950
+012030 paging failed at page 2
+012030 rows=60 oldest=2026-09-03 key=None
+010780 {} status=200 len=19773
+010780 {'page': 2} status=200 len=19773
+010780 {'pageNo': 2} status=200 len=19773
+010780 {'pageNum': 2} status=200 len=19773
+010780 paging failed at page 2
+010780 rows=60 oldest=2026-09-03 key=None
+452260 {} status=200 len=19940
+452260 {'page': 2} status=200 len=19940
+452260 {'pageNo': 2} status=200 len=19940
+452260 {'pageNum': 2} status=200 len=19940
+452260 paging failed at page 2
+452260 rows=60 oldest=2026-09-03 key=None
+002030 {} status=200 len=19474
+002030 {'page': 2} status=200 len=19474
+002030 {'pageNo': 2} status=200 len=19474
+002030 {'pageNum': 2} status=200 len=19474
+002030 paging failed at page 2
+002030 rows=60 oldest=2026-09-03 key=None
+121440 {} status=200 len=19558
+121440 {'page': 2} status=200 len=19558
+... total requests 336, stocks with data 56/56
