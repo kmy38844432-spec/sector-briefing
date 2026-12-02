@@ -5,7 +5,6 @@
 import csv, os, re, sys, time
 from datetime import date
 import requests
-from bs4 import BeautifulSoup
 
 # (코드, 종목명, 시총 십억원, 11/30 기준 · 리포트 표 1·2)
 STOCKS = [
@@ -42,30 +41,40 @@ def num(t):
     t = re.sub(r"[^\d\-\.]", "", t.replace("+", ""))
     return float(t) if t not in ("", "-", ".") else 0.0
 
-def parse_page(html):
-    soup = BeautifulSoup(html, "html.parser")
+import json
+API = "https://m.stock.naver.com/api/stock/{code}/trend"
+
+def pick(d, *keys):
+    for k in keys:
+        if k in d and d[k] not in (None, ""): return d[k]
+    return None
+
+def parse_items(items):
     rows = []
-    for tr in soup.select("table.type2 tr"):
-        td = [x.get_text(strip=True) for x in tr.find_all("td")]
-        if len(td) >= 7 and re.match(r"\d{4}\.\d{2}\.\d{2}", td[0]):
-            y, m, d = map(int, td[0].split("."))
-            rows.append(dict(d=date(y,m,d), close=num(td[1]), inst=num(td[5]), frgn=num(td[6])))
+    for it in items:
+        ds = str(pick(it, "bizdate", "localTradedAt", "date") or "")[:10].replace("-", "")
+        if len(ds) != 8 or not ds.isdigit(): continue
+        rows.append(dict(d=date(int(ds[:4]), int(ds[4:6]), int(ds[6:])),
+                         close=num(str(pick(it, "closePrice", "close") or 0)),
+                         inst=num(str(pick(it, "organPureBuyQuant", "institutionPureBuyQuant") or 0)),
+                         frgn=num(str(pick(it, "foreignerPureBuyQuant", "foreignPureBuyQuant") or 0))))
     return rows
 
 def fetch(code, oldest):
-    out, page = [], 1
-    while page <= 40:
-        r = S.get(f"https://finance.naver.com/item/frgn.naver?code={code}&page={page}", timeout=15)
-        r.encoding = "euc-kr"
-        rows = parse_page(r.text)
-        DEBUG.append(f"{code} p{page} status={r.status_code} len={len(r.text)} rows={len(rows)}")
-        if page == 1 and not rows and not os.path.exists("results/debug_sample.html"):
+    out = []
+    for size in (300, 120, 60):
+        r = S.get(API.format(code=code), params={"pageSize": size}, timeout=20)
+        DEBUG.append(f"{code} size={size} status={r.status_code} len={len(r.text)}")
+        if r.status_code != 200: continue
+        js = r.json()
+        items = js if isinstance(js, list) else (js.get("trends") or js.get("data") or js.get("list") or [])
+        if items and not os.path.exists("results/debug_sample.json"):
             os.makedirs("results", exist_ok=True)
-            open("results/debug_sample.html", "w", encoding="utf-8").write(r.text[:6000])
-        if not rows: break
-        out += rows
-        if min(x["d"] for x in rows) < oldest: break
-        page += 1; time.sleep(0.25)
+            open("results/debug_sample.json", "w", encoding="utf-8").write(json.dumps(items[:2], ensure_ascii=False))
+        out = parse_items(items)
+        DEBUG.append(f"{code} rows={len(out)} oldest={min((x['d'] for x in out), default=None)}")
+        if out and min(x["d"] for x in out) <= oldest: break
+    time.sleep(0.2)
     return sorted({x["d"]: x for x in out}.values(), key=lambda x: x["d"])
 
 def calc(rows, a, b):
