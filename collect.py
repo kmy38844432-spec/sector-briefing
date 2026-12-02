@@ -60,21 +60,38 @@ def parse_items(items):
                          frgn=num(str(pick(it, "foreignerPureBuyQuant", "foreignPureBuyQuant") or 0))))
     return rows
 
+PAGE_KEYS = ["page", "pageNo", "pageNum"]
+FOUND = {"key": None}
+
+def get_rows(code, extra):
+    r = S.get(API.format(code=code), params={"pageSize": 60, **extra}, timeout=20)
+    DEBUG.append(f"{code} {extra} status={r.status_code} len={len(r.text)}")
+    if r.status_code != 200: return []
+    js = r.json()
+    items = js if isinstance(js, list) else (js.get("trends") or js.get("data") or js.get("list") or [])
+    if items and not os.path.exists("results/debug_sample.json"):
+        os.makedirs("results", exist_ok=True)
+        open("results/debug_sample.json", "w", encoding="utf-8").write(json.dumps(items[:2], ensure_ascii=False))
+    return parse_items(items)
+
 def fetch(code, oldest):
-    out = []
-    for size in (300, 120, 60):
-        r = S.get(API.format(code=code), params={"pageSize": size}, timeout=20)
-        DEBUG.append(f"{code} size={size} status={r.status_code} len={len(r.text)}")
-        if r.status_code != 200: continue
-        js = r.json()
-        items = js if isinstance(js, list) else (js.get("trends") or js.get("data") or js.get("list") or [])
-        if items and not os.path.exists("results/debug_sample.json"):
-            os.makedirs("results", exist_ok=True)
-            open("results/debug_sample.json", "w", encoding="utf-8").write(json.dumps(items[:2], ensure_ascii=False))
-        out = parse_items(items)
-        DEBUG.append(f"{code} rows={len(out)} oldest={min((x['d'] for x in out), default=None)}")
-        if out and min(x["d"] for x in out) <= oldest: break
-    time.sleep(0.2)
+    from datetime import timedelta
+    target = oldest - timedelta(days=10)
+    out = get_rows(code, {})
+    for page in range(2, 15):
+        if not out or min(x["d"] for x in out) <= target: break
+        cur = min(x["d"] for x in out)
+        keys = [FOUND["key"]] if FOUND["key"] else PAGE_KEYS
+        ok = False
+        for k in keys:
+            rows = get_rows(code, {k: page})
+            if rows and min(x["d"] for x in rows) < cur:
+                FOUND["key"] = k; out += rows; ok = True; break
+        if not ok:
+            DEBUG.append(f"{code} paging failed at page {page}"); break
+        time.sleep(0.15)
+    DEBUG.append(f"{code} rows={len(out)} oldest={min((x['d'] for x in out), default=None)} key={FOUND['key']}")
+    time.sleep(0.15)
     return sorted({x["d"]: x for x in out}.values(), key=lambda x: x["d"])
 
 def calc(rows, a, b):
@@ -93,7 +110,7 @@ def main():
         try: data[code] = fetch(code, oldest)
         except Exception as e: print("FAIL", code, name, e, file=sys.stderr); data[code] = []
     os.makedirs("results", exist_ok=True); os.makedirs("docs", exist_ok=True)
-    open("results/debug.txt", "w", encoding="utf-8").write("\n".join(DEBUG[:60]) + f"\n... total requests {len(DEBUG)}, stocks with data {sum(1 for v in data.values() if v)}/{len(data)}\n")
+    open("results/debug.txt", "w", encoding="utf-8").write("\n".join(DEBUG[:80]) + f"\n... total requests {len(DEBUG)}, stocks with data {sum(1 for v in data.values() if v)}/{len(data)}\n")
     html = ["<meta charset='utf-8'><style>body{font:14px sans-serif;margin:16px}table{border-collapse:collapse;margin:8px 0 28px}td,th{border:1px solid #ccc;padding:3px 8px;text-align:right}td:nth-child(2){text-align:left}</style><h2>주가누르기 방지법 Watchlist 구간별 정렬</h2><p>순위 = 상승률 순위와 수급강도(기관+외국인 순매수금액/시총) 순위의 평균. 순매수금액은 일별 순매매량×종가 근사.</p>"]
     for pname, (a, b) in PERIODS.items():
         res = []
