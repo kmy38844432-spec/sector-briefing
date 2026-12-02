@@ -1,0 +1,102 @@
+"""주가누르기 방지법 Watchlist(55종목) 구간별 상승률·수급 정렬표 생성.
+네이버 증권 종목별 '외국인·기관 매매동향'(frgn.naver)만 사용한다.
+실행: python collect.py  ->  results/*.csv, docs/index.html
+"""
+import csv, os, re, sys, time
+from datetime import date
+import requests
+from bs4 import BeautifulSoup
+
+# (코드, 종목명, 시총 십억원, 11/30 기준 · 리포트 표 1·2)
+STOCKS = [
+("002380","KCC",3157.9),("004000","롯데정밀화학",829.5),("093050","LF",676.9),("000640","동아제약",636.9),
+("006730","서부T&D",632.5),("029460","케이씨",567.6),("383800","LX홀딩스",532.4),("007700","F&F홀딩스",523.4),
+("004690","삼천리",500.9),("012030","DB",495.9),("010780","아이에스동서",405.7),("452260","한화갤러리아",392.6),
+("002030","아세아",388.1),("121440","골프존홀딩스",381.2),("072710","농심홀딩스",378.4),("005430","한국공항",346.7),
+("027410","BGF",342.7),("005720","넥센",326.3),("033270","유나이티드제약",267.0),("043150","바텍",258.3),
+("005680","삼영전자",227.0),("192440","슈피겐코리아",224.4),("025000","KPX케미칼",218.9),("004360","세방",215.1),
+("000050","경방",214.9),("214180","헥토이노베이션",198.8),("136490","선진",186.4),("008490","서흥",181.3),
+("001630","종근당홀딩스",174.6),("487570","HS효성",174.6),("078150","HB테크놀러지",173.5),("004980","성신양회",172.8),
+("102260","동성케미컬",171.8),("104480","티케이케미칼",167.5),("019010","베뉴지",153.5),("023910","대한약품",148.5),
+("141000","비아트론",148.4),("000970","한국주철관",144.1),("108380","대양전기공업",142.5),("005960","동부건설",139.1),
+("003830","대한화섬",139.0),("023600","삼보판지",138.5),("101530","해태제과식품",132.0),
+("004960","한신공영",126.8),("004150","한솔홀딩스",126.2),("003100","선광",125.7),("032940","원익",125.4),
+("012610","경인양행",119.4),("009270","신원",115.6),("227840","현대코퍼레이션홀딩스",114.9),("001520","동양",107.0),
+("248170","샘표식품",104.8),("021820","세원정공",103.0),("089470","HDC현대EP",102.2),("255440","야스",102.0),
+("010100","한국무브넥스",100.2),
+]
+
+# 구간(시작일, 종료일) — 수정 가능. 수익률 기준가 = 시작일 직전 거래일 종가.
+PERIODS = {
+    "A_2월말":      (date(2026,2,26), date(2026,3,6)),
+    "B_3월중하순":  (date(2026,3,19), date(2026,3,31)),
+    "C_7월중하순":  (date(2026,7,15), date(2026,7,31)),
+}
+
+H = {"User-Agent": "Mozilla/5.0"}
+S = requests.Session(); S.headers.update(H)
+
+def num(t):
+    t = re.sub(r"[^\d\-\.]", "", t.replace("+", ""))
+    return float(t) if t not in ("", "-", ".") else 0.0
+
+def parse_page(html):
+    soup = BeautifulSoup(html, "html.parser")
+    rows = []
+    for tr in soup.select("table.type2 tr"):
+        td = [x.get_text(strip=True) for x in tr.find_all("td")]
+        if len(td) >= 7 and re.match(r"\d{4}\.\d{2}\.\d{2}", td[0]):
+            y, m, d = map(int, td[0].split("."))
+            rows.append(dict(d=date(y,m,d), close=num(td[1]), inst=num(td[5]), frgn=num(td[6])))
+    return rows
+
+def fetch(code, oldest):
+    out, page = [], 1
+    while page <= 40:
+        r = S.get(f"https://finance.naver.com/item/frgn.naver?code={code}&page={page}", timeout=15)
+        r.encoding = "euc-kr"
+        rows = parse_page(r.text)
+        if not rows: break
+        out += rows
+        if min(x["d"] for x in rows) < oldest: break
+        page += 1; time.sleep(0.25)
+    return sorted({x["d"]: x for x in out}.values(), key=lambda x: x["d"])
+
+def calc(rows, a, b):
+    base = [x for x in rows if x["d"] < a]
+    win = [x for x in rows if a <= x["d"] <= b]
+    if not base or not win: return None
+    ret = (win[-1]["close"] / base[-1]["close"] - 1) * 100
+    inst = sum(x["inst"] * x["close"] for x in win) / 1e8   # 억원(종가 근사)
+    frgn = sum(x["frgn"] * x["close"] for x in win) / 1e8
+    return ret, inst, frgn
+
+def main():
+    oldest = min(a for a, _ in PERIODS.values())
+    data = {}
+    for code, name, cap in STOCKS:
+        try: data[code] = fetch(code, oldest)
+        except Exception as e: print("FAIL", code, name, e, file=sys.stderr); data[code] = []
+    os.makedirs("results", exist_ok=True); os.makedirs("docs", exist_ok=True)
+    html = ["<meta charset='utf-8'><style>body{font:14px sans-serif;margin:16px}table{border-collapse:collapse;margin:8px 0 28px}td,th{border:1px solid #ccc;padding:3px 8px;text-align:right}td:nth-child(2){text-align:left}</style><h2>주가누르기 방지법 Watchlist 구간별 정렬</h2><p>순위 = 상승률 순위와 수급강도(기관+외국인 순매수금액/시총) 순위의 평균. 순매수금액은 일별 순매매량×종가 근사.</p>"]
+    for pname, (a, b) in PERIODS.items():
+        res = []
+        for code, name, cap in STOCKS:
+            c = calc(data[code], a, b)
+            if c: res.append(dict(code=code, name=name, ret=c[0], inst=c[1], frgn=c[2],
+                                  net=c[1]+c[2], inten=(c[1]+c[2])/(cap*10)*100))  # 시총 십억원→억원=*10
+        for key in ("ret", "inten"):
+            for i, r in enumerate(sorted(res, key=lambda r: -r[key]), 1): r["rk_"+key] = i
+        for r in res: r["score"] = (r["rk_ret"] + r["rk_inten"]) / 2
+        res.sort(key=lambda r: (r["score"], r["rk_ret"]))
+        with open(f"results/{pname}.csv", "w", newline="", encoding="utf-8-sig") as f:
+            w = csv.writer(f); w.writerow(["순위","코드","종목","상승률%","기관(억)","외국인(억)","합계(억)","수급강도%시총","상승률순위","수급순위"])
+            for i, r in enumerate(res, 1):
+                w.writerow([i, r["code"], r["name"], f'{r["ret"]:.1f}', f'{r["inst"]:.0f}', f'{r["frgn"]:.0f}', f'{r["net"]:.0f}', f'{r["inten"]:.2f}', r["rk_ret"], r["rk_inten"]])
+        html.append(f"<h3>{pname} ({a}~{b})</h3><table><tr><th>순위<th>종목<th>상승률%<th>기관(억)<th>외국인(억)<th>합계(억)<th>수급강도%<th>상승순위<th>수급순위</tr>")
+        for i, r in enumerate(res, 1):
+            html.append(f'<tr><td>{i}<td>{r["name"]}<td>{r["ret"]:.1f}<td>{r["inst"]:.0f}<td>{r["frgn"]:.0f}<td>{r["net"]:.0f}<td>{r["inten"]:.2f}<td>{r["rk_ret"]}<td>{r["rk_inten"]}</tr>')
+        html.append("</table>")
+    open("docs/index.html", "w", encoding="utf-8").write("\n".join(html))
+
+if __name__ == "__main__": main()
