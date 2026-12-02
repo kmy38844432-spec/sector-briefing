@@ -33,7 +33,9 @@ PERIODS = {
     "C_7월중하순":  (date(2026,7,15), date(2026,7,31)),
 }
 
-H = {"User-Agent": "Mozilla/5.0"}
+H = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+     "Accept-Language": "ko-KR,ko;q=0.9", "Referer": "https://finance.naver.com/"}
+DEBUG = []
 S = requests.Session(); S.headers.update(H)
 
 def num(t):
@@ -56,6 +58,10 @@ def fetch(code, oldest):
         r = S.get(f"https://finance.naver.com/item/frgn.naver?code={code}&page={page}", timeout=15)
         r.encoding = "euc-kr"
         rows = parse_page(r.text)
+        DEBUG.append(f"{code} p{page} status={r.status_code} len={len(r.text)} rows={len(rows)}")
+        if page == 1 and not rows and not os.path.exists("results/debug_sample.html"):
+            os.makedirs("results", exist_ok=True)
+            open("results/debug_sample.html", "w", encoding="utf-8").write(r.text[:6000])
         if not rows: break
         out += rows
         if min(x["d"] for x in rows) < oldest: break
@@ -78,6 +84,7 @@ def main():
         try: data[code] = fetch(code, oldest)
         except Exception as e: print("FAIL", code, name, e, file=sys.stderr); data[code] = []
     os.makedirs("results", exist_ok=True); os.makedirs("docs", exist_ok=True)
+    open("results/debug.txt", "w", encoding="utf-8").write("\n".join(DEBUG[:60]) + f"\n... total requests {len(DEBUG)}, stocks with data {sum(1 for v in data.values() if v)}/{len(data)}\n")
     html = ["<meta charset='utf-8'><style>body{font:14px sans-serif;margin:16px}table{border-collapse:collapse;margin:8px 0 28px}td,th{border:1px solid #ccc;padding:3px 8px;text-align:right}td:nth-child(2){text-align:left}</style><h2>주가누르기 방지법 Watchlist 구간별 정렬</h2><p>순위 = 상승률 순위와 수급강도(기관+외국인 순매수금액/시총) 순위의 평균. 순매수금액은 일별 순매매량×종가 근사.</p>"]
     for pname, (a, b) in PERIODS.items():
         res = []
