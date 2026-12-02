@@ -60,8 +60,26 @@ def parse_items(items):
                          frgn=num(str(pick(it, "foreignerPureBuyQuant", "foreignPureBuyQuant") or 0))))
     return rows
 
-PAGE_KEYS = ["page", "pageNo", "pageNum"]
 FOUND = {"key": None}
+CHART = "https://api.stock.naver.com/chart/domestic/item/{code}/day"
+
+def fetch_prices(code, start, end):
+    for fmt in ("%Y%m%d", "%Y%m%d0000"):
+        r = S.get(CHART.format(code=code), params={"startDateTime": start.strftime(fmt), "endDateTime": end.strftime(fmt)}, timeout=20)
+        DEBUG.append(f"{code} chart fmt={fmt} status={r.status_code} len={len(r.text)}")
+        if r.status_code != 200: continue
+        js = r.json()
+        items = js if isinstance(js, list) else (js.get("priceInfos") or js.get("data") or [])
+        rows = []
+        for it in items:
+            ds = str(pick(it, "localDate", "bizdate", "localTradedAt") or "")[:10].replace("-", "")
+            if len(ds) == 8 and ds.isdigit():
+                rows.append(dict(d=date(int(ds[:4]), int(ds[4:6]), int(ds[6:])), close=num(str(pick(it, "closePrice", "close") or 0))))
+        if rows:
+            if not os.path.exists("results/debug_chart.json"):
+                open("results/debug_chart.json", "w", encoding="utf-8").write(json.dumps(items[:2], ensure_ascii=False))
+            return sorted(rows, key=lambda x: x["d"])
+    return []
 
 def get_rows(code, extra):
     r = S.get(API.format(code=code), params={"pageSize": 60, **extra}, timeout=20)
@@ -74,61 +92,87 @@ def get_rows(code, extra):
         open("results/debug_sample.json", "w", encoding="utf-8").write(json.dumps(items[:2], ensure_ascii=False))
     return parse_items(items)
 
-def fetch(code, oldest):
+def fetch_flows(code, oldest):
     from datetime import timedelta
-    target = oldest - timedelta(days=10)
+    target = oldest - timedelta(days=3)
     out = get_rows(code, {})
     for page in range(2, 15):
         if not out or min(x["d"] for x in out) <= target: break
         cur = min(x["d"] for x in out)
-        keys = [FOUND["key"]] if FOUND["key"] else PAGE_KEYS
+        cands = []
+        if FOUND["key"]:
+            k = FOUND["key"]
+            cands = [{k: page} if k != "bizdate" and k != "endDate" else {k: (cur - timedelta(days=1)).strftime("%Y%m%d")}]
+        else:
+            prev = (cur - timedelta(days=1)).strftime("%Y%m%d")
+            cands = [{"page": page}, {"pageNo": page}, {"startIdx": 60*(page-1)}, {"offset": 60*(page-1)}, {"bizdate": prev}, {"endDate": prev}, {"endDateTime": prev}]
         ok = False
-        for k in keys:
-            rows = get_rows(code, {k: page})
+        for extra in cands:
+            rows = get_rows(code, extra)
             if rows and min(x["d"] for x in rows) < cur:
-                FOUND["key"] = k; out += rows; ok = True; break
+                FOUND["key"] = list(extra)[0]; out += rows; ok = True; break
         if not ok:
-            DEBUG.append(f"{code} paging failed at page {page}"); break
+            DEBUG.append(f"{code} flow paging failed at page {page}"); break
         time.sleep(0.15)
-    DEBUG.append(f"{code} rows={len(out)} oldest={min((x['d'] for x in out), default=None)} key={FOUND['key']}")
-    time.sleep(0.15)
+    DEBUG.append(f"{code} flows rows={len(out)} oldest={min((x['d'] for x in out), default=None)} key={FOUND['key']}")
     return sorted({x["d"]: x for x in out}.values(), key=lambda x: x["d"])
 
-def calc(rows, a, b):
-    base = [x for x in rows if x["d"] < a]
-    win = [x for x in rows if a <= x["d"] <= b]
+def fetch(code, oldest):
+    from datetime import timedelta
+    pr = fetch_prices(code, oldest - timedelta(days=14), date.today())
+    fl = fetch_flows(code, oldest)
+    DEBUG.append(f"{code} prices={len(pr)} flows={len(fl)}")
+    time.sleep(0.15)
+    return dict(price=pr, flow=fl)
+
+def calc(dd, a, b):
+    pr, fl = dd["price"], dd["flow"]
+    base = [x for x in pr if x["d"] < a]
+    win = [x for x in pr if a <= x["d"] <= b]
     if not base or not win: return None
     ret = (win[-1]["close"] / base[-1]["close"] - 1) * 100
-    inst = sum(x["inst"] * x["close"] for x in win) / 1e8   # 억원(종가 근사)
-    frgn = sum(x["frgn"] * x["close"] for x in win) / 1e8
+    inst = frgn = None
+    fwin = [x for x in fl if a <= x["d"] <= b]
+    if fwin and min(x["d"] for x in fl) <= win[0]["d"]:
+        cm = {x["d"]: x["close"] for x in pr}
+        inst = sum(x["inst"] * cm.get(x["d"], x["close"]) for x in fwin) / 1e8
+        frgn = sum(x["frgn"] * cm.get(x["d"], x["close"]) for x in fwin) / 1e8
     return ret, inst, frgn
+
+def f(x, fmt="{:.0f}"):
+    return "n/a" if x is None else fmt.format(x)
 
 def main():
     oldest = min(a for a, _ in PERIODS.values())
     data = {}
     for code, name, cap in STOCKS:
         try: data[code] = fetch(code, oldest)
-        except Exception as e: print("FAIL", code, name, e, file=sys.stderr); data[code] = []
+        except Exception as e:
+            DEBUG.append(f"FAIL {code} {name} {e}"); data[code] = dict(price=[], flow=[])
     os.makedirs("results", exist_ok=True); os.makedirs("docs", exist_ok=True)
-    open("results/debug.txt", "w", encoding="utf-8").write("\n".join(DEBUG[:80]) + f"\n... total requests {len(DEBUG)}, stocks with data {sum(1 for v in data.values() if v)}/{len(data)}\n")
-    html = ["<meta charset='utf-8'><style>body{font:14px sans-serif;margin:16px}table{border-collapse:collapse;margin:8px 0 28px}td,th{border:1px solid #ccc;padding:3px 8px;text-align:right}td:nth-child(2){text-align:left}</style><h2>주가누르기 방지법 Watchlist 구간별 정렬</h2><p>순위 = 상승률 순위와 수급강도(기관+외국인 순매수금액/시총) 순위의 평균. 순매수금액은 일별 순매매량×종가 근사.</p>"]
+    summ = [l for l in DEBUG if " prices=" in l or l.startswith("FAIL") or "paging failed" in l]
+    open("results/debug.txt", "w", encoding="utf-8").write("\n".join(DEBUG[:40]) + "\n=== summary ===\n" + "\n".join(summ) + f"\n total requests {len(DEBUG)}, flow key={FOUND['key']}\n")
+    html = ["<meta charset='utf-8'><style>body{font:14px sans-serif;margin:16px}table{border-collapse:collapse;margin:8px 0 28px}td,th{border:1px solid #ccc;padding:3px 8px;text-align:right}td:nth-child(2){text-align:left}</style><h2>주가누르기 방지법 Watchlist 구간별 정렬</h2><p>순위 = 상승률 순위와 수급강도(기관+외국인 순매수금액/시총) 순위의 평균. 수급 데이터가 없는 구간은 n/a이고 상승률만으로 순위.</p>"]
     for pname, (a, b) in PERIODS.items():
         res = []
         for code, name, cap in STOCKS:
             c = calc(data[code], a, b)
-            if c: res.append(dict(code=code, name=name, ret=c[0], inst=c[1], frgn=c[2],
-                                  net=c[1]+c[2], inten=(c[1]+c[2])/(cap*10)*100))  # 시총 십억원→억원=*10
-        for key in ("ret", "inten"):
-            for i, r in enumerate(sorted(res, key=lambda r: -r[key]), 1): r["rk_"+key] = i
-        for r in res: r["score"] = (r["rk_ret"] + r["rk_inten"]) / 2
+            if not c: continue
+            net = None if c[1] is None else c[1] + c[2]
+            res.append(dict(code=code, name=name, ret=c[0], inst=c[1], frgn=c[2], net=net,
+                            inten=None if net is None else net / (cap * 10) * 100))  # 시총 십억원→억원=*10
+        for i, r in enumerate(sorted(res, key=lambda r: -r["ret"]), 1): r["rk_ret"] = i
+        have = [r for r in res if r["inten"] is not None]
+        for i, r in enumerate(sorted(have, key=lambda r: -r["inten"]), 1): r["rk_inten"] = i
+        for r in res:
+            r["rk_inten"] = r.get("rk_inten")
+            r["score"] = r["rk_ret"] if r["rk_inten"] is None else (r["rk_ret"] + r["rk_inten"]) / 2
         res.sort(key=lambda r: (r["score"], r["rk_ret"]))
-        with open(f"results/{pname}.csv", "w", newline="", encoding="utf-8-sig") as f:
-            w = csv.writer(f); w.writerow(["순위","코드","종목","상승률%","기관(억)","외국인(억)","합계(억)","수급강도%시총","상승률순위","수급순위"])
-            for i, r in enumerate(res, 1):
-                w.writerow([i, r["code"], r["name"], f'{r["ret"]:.1f}', f'{r["inst"]:.0f}', f'{r["frgn"]:.0f}', f'{r["net"]:.0f}', f'{r["inten"]:.2f}', r["rk_ret"], r["rk_inten"]])
-        html.append(f"<h3>{pname} ({a}~{b})</h3><table><tr><th>순위<th>종목<th>상승률%<th>기관(억)<th>외국인(억)<th>합계(억)<th>수급강도%<th>상승순위<th>수급순위</tr>")
-        for i, r in enumerate(res, 1):
-            html.append(f'<tr><td>{i}<td>{r["name"]}<td>{r["ret"]:.1f}<td>{r["inst"]:.0f}<td>{r["frgn"]:.0f}<td>{r["net"]:.0f}<td>{r["inten"]:.2f}<td>{r["rk_ret"]}<td>{r["rk_inten"]}</tr>')
+        rows = [[i, r["code"], r["name"], f(r["ret"], "{:.1f}"), f(r["inst"]), f(r["frgn"]), f(r["net"]), f(r["inten"], "{:.2f}"), r["rk_ret"], r["rk_inten"] or "n/a"] for i, r in enumerate(res, 1)]
+        with open(f"results/{pname}.csv", "w", newline="", encoding="utf-8-sig") as fh:
+            w = csv.writer(fh); w.writerow(["순위","코드","종목","상승률%","기관(억)","외국인(억)","합계(억)","수급강도%시총","상승률순위","수급순위"]); w.writerows(rows)
+        html.append(f"<h3>{pname} ({a}~{b})</h3><table><tr><th>순위<th>코드<th>종목<th>상승률%<th>기관(억)<th>외국인(억)<th>합계(억)<th>수급강도%<th>상승순위<th>수급순위</tr>")
+        for r in rows: html.append("<tr>" + "".join(f"<td>{x}" for x in r) + "</tr>")
         html.append("</table>")
     open("docs/index.html", "w", encoding="utf-8").write("\n".join(html))
 
