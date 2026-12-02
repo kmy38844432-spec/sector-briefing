@@ -1,57 +1,61 @@
-002380 p1 status=200 len=89857 rows=0
-004000 p1 status=200 len=89881 rows=0
-093050 p1 status=200 len=89855 rows=0
-000640 p1 status=200 len=89875 rows=0
-006730 p1 status=200 len=89878 rows=0
-029460 p1 status=200 len=89865 rows=0
-383800 p1 status=200 len=89871 rows=0
-007700 p1 status=200 len=89882 rows=0
-004690 p1 status=200 len=89865 rows=0
-012030 p1 status=200 len=89856 rows=0
-010780 p1 status=200 len=89883 rows=0
-452260 p1 status=200 len=89880 rows=0
-002030 p1 status=200 len=89867 rows=0
-121440 p1 status=200 len=89879 rows=0
-072710 p1 status=200 len=89877 rows=0
-005430 p1 status=200 len=89870 rows=0
-027410 p1 status=200 len=89858 rows=0
-005720 p1 status=200 len=89862 rows=0
-033270 p1 status=200 len=89889 rows=0
-043150 p1 status=200 len=89862 rows=0
-005680 p1 status=200 len=89874 rows=0
-192440 p1 status=200 len=89881 rows=0
-025000 p1 status=200 len=89868 rows=0
-004360 p1 status=200 len=89859 rows=0
-000050 p1 status=200 len=89858 rows=0
-214180 p1 status=200 len=89887 rows=0
-136490 p1 status=200 len=89862 rows=0
-008490 p1 status=200 len=89863 rows=0
-001630 p1 status=200 len=89877 rows=0
-487570 p1 status=200 len=89866 rows=0
-078150 p1 status=200 len=89883 rows=0
-004980 p1 status=200 len=89873 rows=0
-102260 p1 status=200 len=89874 rows=0
-104480 p1 status=200 len=89879 rows=0
-019010 p1 status=200 len=89867 rows=0
-023910 p1 status=200 len=89875 rows=0
-141000 p1 status=200 len=89873 rows=0
-000970 p1 status=200 len=89874 rows=0
-108380 p1 status=200 len=89882 rows=0
-005960 p1 status=200 len=89870 rows=0
-003830 p1 status=200 len=89876 rows=0
-023600 p1 status=200 len=89871 rows=0
-101530 p1 status=200 len=89882 rows=0
-004960 p1 status=200 len=89872 rows=0
-004150 p1 status=200 len=89880 rows=0
-003100 p1 status=200 len=89863 rows=0
-032940 p1 status=200 len=89865 rows=0
-012610 p1 status=200 len=89870 rows=0
-009270 p1 status=200 len=89864 rows=0
-227840 p1 status=200 len=89904 rows=0
-001520 p1 status=200 len=89864 rows=0
-248170 p1 status=200 len=89876 rows=0
-021820 p1 status=200 len=89872 rows=0
-089470 p1 status=200 len=89874 rows=0
-255440 p1 status=200 len=89863 rows=0
-010100 p1 status=200 len=89880 rows=0
-... total requests 56, stocks with data 0/56
+002380 size=300 status=400 len=0
+002380 size=120 status=400 len=0
+002380 size=60 status=200 len=19854
+002380 rows=60 oldest=2026-09-03
+004000 size=300 status=400 len=0
+004000 size=120 status=400 len=0
+004000 size=60 status=200 len=19863
+004000 rows=60 oldest=2026-09-03
+093050 size=300 status=400 len=0
+093050 size=120 status=400 len=0
+093050 size=60 status=200 len=19784
+093050 rows=60 oldest=2026-09-03
+000640 size=300 status=400 len=0
+000640 size=120 status=400 len=0
+000640 size=60 status=200 len=19710
+000640 rows=60 oldest=2026-09-03
+006730 size=300 status=400 len=0
+006730 size=120 status=400 len=0
+006730 size=60 status=200 len=20022
+006730 rows=60 oldest=2026-09-03
+029460 size=300 status=400 len=0
+029460 size=120 status=400 len=0
+029460 size=60 status=200 len=19855
+029460 rows=60 oldest=2026-09-03
+383800 size=300 status=400 len=0
+383800 size=120 status=400 len=0
+383800 size=60 status=200 len=19758
+383800 rows=60 oldest=2026-09-03
+007700 size=300 status=400 len=0
+007700 size=120 status=400 len=0
+007700 size=60 status=200 len=19473
+007700 rows=60 oldest=2026-09-03
+004690 size=300 status=400 len=0
+004690 size=120 status=400 len=0
+004690 size=60 status=200 len=19661
+004690 rows=60 oldest=2026-09-03
+012030 size=300 status=400 len=0
+012030 size=120 status=400 len=0
+012030 size=60 status=200 len=19950
+012030 rows=60 oldest=2026-09-03
+010780 size=300 status=400 len=0
+010780 size=120 status=400 len=0
+010780 size=60 status=200 len=19773
+010780 rows=60 oldest=2026-09-03
+452260 size=300 status=400 len=0
+452260 size=120 status=400 len=0
+452260 size=60 status=200 len=19940
+452260 rows=60 oldest=2026-09-03
+002030 size=300 status=400 len=0
+002030 size=120 status=400 len=0
+002030 size=60 status=200 len=19474
+002030 rows=60 oldest=2026-09-03
+121440 size=300 status=400 len=0
+121440 size=120 status=400 len=0
+121440 size=60 status=200 len=19558
+121440 rows=60 oldest=2026-09-03
+072710 size=300 status=400 len=0
+072710 size=120 status=400 len=0
+072710 size=60 status=200 len=19310
+072710 rows=60 oldest=2026-09-03
+... total requests 224, stocks with data 56/56
