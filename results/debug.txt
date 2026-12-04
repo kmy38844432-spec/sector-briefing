@@ -1,38 +1,38 @@
 002380 chart fmt=%Y%m%d status=200 len=33831
-002380 {} status=200 len=19852
-002380 {'page': 2} status=200 len=19852
-002380 {'pageNo': 2} status=200 len=19852
-002380 {'startIdx': 60} status=200 len=19852
-002380 {'offset': 60} status=200 len=19852
-002380 {'bizdate': '20260906'} status=200 len=19932
+002380 {} status=200 len=19854
+002380 {'page': 2} status=200 len=19854
+002380 {'pageNo': 2} status=200 len=19854
+002380 {'startIdx': 60} status=200 len=19854
+002380 {'offset': 60} status=200 len=19854
+002380 {'bizdate': '20260907'} status=200 len=19932
 002380 {'bizdate': '20260610'} status=200 len=20020
 002380 {'bizdate': '20260311'} status=200 len=19969
 002380 flows rows=240 oldest=2025-12-08 key=bizdate
 002380 prices=198 flows=240
 004000 chart fmt=%Y%m%d status=200 len=33087
-004000 {} status=200 len=19860
-004000 {'bizdate': '20260906'} status=200 len=19903
+004000 {} status=200 len=19865
+004000 {'bizdate': '20260907'} status=200 len=19903
 004000 {'bizdate': '20260610'} status=200 len=19955
 004000 {'bizdate': '20260311'} status=200 len=19894
 004000 flows rows=240 oldest=2025-12-08 key=bizdate
 004000 prices=198 flows=240
 093050 chart fmt=%Y%m%d status=200 len=33042
-093050 {} status=200 len=19783
-093050 {'bizdate': '20260906'} status=200 len=19758
+093050 {} status=200 len=19784
+093050 {'bizdate': '20260907'} status=200 len=19758
 093050 {'bizdate': '20260610'} status=200 len=19852
 093050 {'bizdate': '20260311'} status=200 len=19845
 093050 flows rows=240 oldest=2025-12-08 key=bizdate
 093050 prices=198 flows=240
 000640 chart fmt=%Y%m%d status=200 len=33126
-000640 {} status=200 len=19719
-000640 {'bizdate': '20260906'} status=200 len=19777
+000640 {} status=200 len=19721
+000640 {'bizdate': '20260907'} status=200 len=19777
 000640 {'bizdate': '20260610'} status=200 len=19796
 000640 {'bizdate': '20260311'} status=200 len=19846
 000640 flows rows=240 oldest=2025-12-08 key=bizdate
 000640 prices=198 flows=240
 006730 chart fmt=%Y%m%d status=200 len=33147
 006730 {} status=200 len=20022
-006730 {'bizdate': '20260906'} status=200 len=20045
+006730 {'bizdate': '20260907'} status=200 len=20045
 006730 {'bizdate': '20260610'} status=200 len=20087
 006730 {'bizdate': '20260311'} status=200 len=20199
 006730 flows rows=240 oldest=2025-12-08 key=bizdate
