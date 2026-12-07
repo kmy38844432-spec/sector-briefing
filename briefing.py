@@ -46,9 +46,8 @@ def main():
 
     info = run(*args)
     if a.period == "day" and info["LAST_TRADING_DAY"] != today.strftime("%Y%m%d"):
-        print("휴장일 — 최근 거래일", info["LAST_TRADING_DAY"])
-        set_output("skipped", "true")
-        return
+        # 휴장일이거나 장 마감 전: 건너뛰지 않고 최근 거래일 기준으로 진행
+        print("오늘 거래일 데이터 없음 — 최근 거래일", info["LAST_TRADING_DAY"], "기준으로 진행")
     if a.period == "week" and not a.asof:
         last = datetime.strptime(info["LAST_TRADING_DAY"], "%Y%m%d")
         if last.isocalendar()[:2] != today.isocalendar()[:2]:
