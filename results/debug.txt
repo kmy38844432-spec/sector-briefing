@@ -1,98 +1,98 @@
-002380 chart fmt=%Y%m%d status=200 len=34000
-002380 {} status=200 len=19855
-002380 {'page': 2} status=200 len=19855
-002380 {'pageNo': 2} status=200 len=19855
-002380 {'startIdx': 60} status=200 len=19855
-002380 {'offset': 60} status=200 len=19855
-002380 {'bizdate': '20260908'} status=200 len=19930
-002380 {'bizdate': '20260611'} status=200 len=20016
-002380 {'bizdate': '20260312'} status=200 len=19971
-002380 flows rows=240 oldest=2025-12-09 key=bizdate
-002380 prices=199 flows=240
-004000 chart fmt=%Y%m%d status=200 len=33254
+002380 chart fmt=%Y%m%d status=200 len=34170
+002380 {} status=200 len=19857
+002380 {'page': 2} status=200 len=19857
+002380 {'pageNo': 2} status=200 len=19857
+002380 {'startIdx': 60} status=200 len=19857
+002380 {'offset': 60} status=200 len=19857
+002380 {'bizdate': '20260909'} status=200 len=19928
+002380 {'bizdate': '20260614'} status=200 len=20012
+002380 {'bizdate': '20260316'} status=200 len=19979
+002380 flows rows=240 oldest=2025-12-11 key=bizdate
+002380 prices=200 flows=240
+004000 chart fmt=%Y%m%d status=200 len=33421
 004000 {} status=200 len=19861
-004000 {'bizdate': '20260908'} status=200 len=19901
-004000 {'bizdate': '20260611'} status=200 len=19951
-004000 {'bizdate': '20260312'} status=200 len=19900
-004000 flows rows=240 oldest=2025-12-09 key=bizdate
-004000 prices=199 flows=240
-093050 chart fmt=%Y%m%d status=200 len=33208
-093050 {} status=200 len=19782
-093050 {'bizdate': '20260908'} status=200 len=19764
-093050 {'bizdate': '20260611'} status=200 len=19852
-093050 {'bizdate': '20260312'} status=200 len=19845
-093050 flows rows=240 oldest=2025-12-09 key=bizdate
-093050 prices=199 flows=240
-000640 chart fmt=%Y%m%d status=200 len=33297
-000640 {} status=200 len=19725
-000640 {'bizdate': '20260908'} status=200 len=19780
-000640 {'bizdate': '20260611'} status=200 len=19785
-000640 {'bizdate': '20260312'} status=200 len=19847
-000640 flows rows=240 oldest=2025-12-09 key=bizdate
-000640 prices=199 flows=240
-006730 chart fmt=%Y%m%d status=200 len=33311
-006730 {} status=200 len=20017
-006730 {'bizdate': '20260908'} status=200 len=20045
-006730 {'bizdate': '20260611'} status=200 len=20086
-006730 {'bizdate': '20260312'} status=200 len=20201
-006730 flows rows=240 oldest=2025-12-09 key=bizdate
-006730 prices=199 flows=240
-029460 chart fmt=%Y%m%d status=200 len=33162
+004000 {'bizdate': '20260909'} status=200 len=19906
+004000 {'bizdate': '20260614'} status=200 len=19941
+004000 {'bizdate': '20260316'} status=200 len=19908
+004000 flows rows=240 oldest=2025-12-11 key=bizdate
+004000 prices=200 flows=240
+093050 chart fmt=%Y%m%d status=200 len=33376
+093050 {} status=200 len=19783
+093050 {'bizdate': '20260909'} status=200 len=19762
+093050 {'bizdate': '20260614'} status=200 len=19847
+093050 {'bizdate': '20260316'} status=200 len=19851
+093050 flows rows=240 oldest=2025-12-11 key=bizdate
+093050 prices=200 flows=240
+000640 chart fmt=%Y%m%d status=200 len=33468
+000640 {} status=200 len=19734
+000640 {'bizdate': '20260909'} status=200 len=19777
+000640 {'bizdate': '20260614'} status=200 len=19783
+000640 {'bizdate': '20260316'} status=200 len=19853
+000640 flows rows=240 oldest=2025-12-11 key=bizdate
+000640 prices=200 flows=240
+006730 chart fmt=%Y%m%d status=200 len=33475
+006730 {} status=200 len=20014
+006730 {'bizdate': '20260909'} status=200 len=20042
+006730 {'bizdate': '20260614'} status=200 len=20089
+006730 {'bizdate': '20260316'} status=200 len=20201
+006730 flows rows=240 oldest=2025-12-11 key=bizdate
+006730 prices=200 flows=240
+029460 chart fmt=%Y%m%d status=200 len=33329
 === summary ===
-002380 prices=199 flows=240
-004000 prices=199 flows=240
-093050 prices=199 flows=240
-000640 prices=199 flows=240
-006730 prices=199 flows=240
-029460 prices=199 flows=240
-383800 prices=199 flows=240
-007700 prices=199 flows=240
-004690 prices=199 flows=240
-012030 prices=199 flows=240
-010780 prices=199 flows=240
-452260 prices=199 flows=240
-002030 prices=199 flows=240
-121440 prices=199 flows=240
-072710 prices=199 flows=240
-005430 prices=199 flows=240
-027410 prices=199 flows=240
-005720 prices=199 flows=240
-033270 prices=199 flows=240
-043150 prices=199 flows=240
-005680 prices=199 flows=240
-192440 prices=199 flows=240
-025000 prices=199 flows=240
-004360 prices=199 flows=240
-000050 prices=199 flows=240
-214180 prices=199 flows=240
-136490 prices=199 flows=240
-008490 prices=199 flows=240
-001630 prices=199 flows=240
-487570 prices=199 flows=240
-078150 prices=199 flows=240
-004980 prices=199 flows=240
-102260 prices=199 flows=240
-104480 prices=199 flows=240
-019010 prices=199 flows=240
-023910 prices=199 flows=240
-141000 prices=199 flows=240
-000970 prices=199 flows=240
-108380 prices=199 flows=240
-005960 prices=199 flows=240
-003830 prices=199 flows=240
-023600 prices=199 flows=240
-101530 prices=199 flows=240
-004960 prices=199 flows=240
-004150 prices=199 flows=240
-003100 prices=199 flows=240
-032940 prices=199 flows=240
-012610 prices=199 flows=240
-009270 prices=199 flows=240
-227840 prices=199 flows=240
-001520 prices=199 flows=240
-248170 prices=199 flows=240
-021820 prices=199 flows=240
-089470 prices=199 flows=240
-255440 prices=199 flows=240
-010100 prices=199 flows=240
+002380 prices=200 flows=240
+004000 prices=200 flows=240
+093050 prices=200 flows=240
+000640 prices=200 flows=240
+006730 prices=200 flows=240
+029460 prices=200 flows=240
+383800 prices=200 flows=240
+007700 prices=200 flows=240
+004690 prices=200 flows=240
+012030 prices=200 flows=240
+010780 prices=200 flows=240
+452260 prices=200 flows=240
+002030 prices=200 flows=240
+121440 prices=200 flows=240
+072710 prices=200 flows=240
+005430 prices=200 flows=240
+027410 prices=200 flows=240
+005720 prices=200 flows=240
+033270 prices=200 flows=240
+043150 prices=200 flows=240
+005680 prices=200 flows=240
+192440 prices=200 flows=240
+025000 prices=200 flows=240
+004360 prices=200 flows=240
+000050 prices=200 flows=240
+214180 prices=200 flows=240
+136490 prices=200 flows=240
+008490 prices=200 flows=240
+001630 prices=200 flows=240
+487570 prices=200 flows=240
+078150 prices=200 flows=240
+004980 prices=200 flows=240
+102260 prices=200 flows=240
+104480 prices=200 flows=240
+019010 prices=200 flows=240
+023910 prices=200 flows=240
+141000 prices=200 flows=240
+000970 prices=200 flows=240
+108380 prices=200 flows=240
+005960 prices=200 flows=240
+003830 prices=200 flows=240
+023600 prices=200 flows=240
+101530 prices=200 flows=240
+004960 prices=200 flows=240
+004150 prices=200 flows=240
+003100 prices=200 flows=240
+032940 prices=200 flows=240
+012610 prices=200 flows=240
+009270 prices=200 flows=240
+227840 prices=200 flows=240
+001520 prices=200 flows=240
+248170 prices=200 flows=240
+021820 prices=200 flows=240
+089470 prices=200 flows=240
+255440 prices=200 flows=240
+010100 prices=200 flows=240
  total requests 396, flow key=bizdate
