@@ -1,0 +1,411 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><title>일간 섹터 브리핑</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{
+  --bg:#ffffff; --fg:#1d2230; --muted:#6b7385; --faint:#9aa1b1; --line:#e3e6ec; --panel:#f5f7fa;
+  --up:#d93838; --dn:#2f64d2; --flat:#6b7385; --up-fill:#fadcdc; --dn-fill:#dfe7f8; --base:#9aa1b1; --grid:#eceef2;
+  --sans:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12151c; --fg:#e7eaf0; --muted:#9aa2b3; --faint:#6c7487; --line:#2a303c; --panel:#1a1f28;
+  --up:#ff6b6b; --dn:#6d9bff; --flat:#9aa2b3; --up-fill:#4a2228; --dn-fill:#1f2d4d; --base:#6c7487; --grid:#232833; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151c; --fg:#e7eaf0; --muted:#9aa2b3; --faint:#6c7487; --line:#2a303c; --panel:#1a1f28;
+  --up:#ff6b6b; --dn:#6d9bff; --flat:#9aa2b3; --up-fill:#4a2228; --dn-fill:#1f2d4d; --base:#6c7487; --grid:#232833; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);margin:0}
+.wrap{max-width:1300px;margin:0 auto;padding:28px 24px 24px;display:flex;flex-direction:column;gap:20px}
+h1{font-size:clamp(22px,4vw,30px);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:15px;margin:0 0 10px;letter-spacing:.02em;color:var(--muted);font-weight:600}
+.badge{display:inline-block;font-size:.55em;vertical-align:middle;padding:2px 8px;border-radius:4px;background:var(--panel);color:var(--muted);margin-right:8px;font-weight:600}
+.sub{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6}
+.up{color:var(--up)} .dn{color:var(--dn)} .flat{color:var(--flat)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:20px}
+.panel{background:var(--panel);border-radius:8px;padding:16px 20px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.stat{display:flex;flex-direction:column;gap:2px}
+.lbl{font-size:11px;color:var(--muted)}
+.num{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.facts{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.6}
+.facts .k{display:inline-block;min-width:64px;color:var(--muted);font-size:12px}
+.comment{font-size:14px;line-height:1.75}
+.comment p{margin:0 0 8px} .comment ul{margin:4px 0 8px;padding-left:18px} .comment li{margin:2px 0}
+.comment h3{font-size:14px;margin:12px 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.card{min-width:0;border:1.5px solid var(--line);border-radius:6px;padding:14px 16px 8px;display:flex;flex-direction:column;gap:8px}
+.head{display:flex;align-items:baseline;gap:12px;min-width:0}
+.title{font-size:18px;font-weight:700;white-space:nowrap}
+.etf{font-size:11px;color:var(--faint);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inner{display:flex;gap:10px}
+.chart{flex:0 0 58%;min-width:0}
+.spark{width:100%;height:130px;display:block;overflow:visible}
+.fill-up{fill:var(--up-fill)} .fill-dn{fill:var(--dn-fill)}
+.base{stroke:var(--base);stroke-dasharray:3 3;stroke-width:1}
+.tick{stroke:var(--grid);stroke-width:1}
+.tl{fill:var(--faint);font-size:9px;font-family:var(--sans)}
+.ln{fill:none;stroke-width:1.4;stroke-linejoin:round}
+.ln.up{stroke:var(--up)} .ln.dn{stroke:var(--dn)} .ln.flat{stroke:var(--flat)}
+.dot.up{fill:var(--up)} .dot.dn{fill:var(--dn)}
+.list{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-around;font-size:13px}
+.row{display:flex;justify-content:space-between;gap:6px}
+.nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.muted{color:var(--faint);justify-content:center}
+.pct{font-variant-numeric:tabular-nums;padding:0 3px;border-radius:2px}
+.pct.big{font-size:19px;font-weight:600}
+.pct.hl.up{background:var(--up-fill)} .pct.hl.dn{background:var(--dn-fill)}
+.pat{font-size:11px;color:var(--muted)}
+.foot{font-size:11px;color:var(--faint)}
+@media (max-width:820px){.top{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:420px){.wrap{padding:20px 16px}.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap">
+<header><h1><span class="badge">일간</span>한국 섹터별 흐름 · 2026-12-11 (금)</h1>
+<div class="sub">12/11 00:02 갱신 · 선=장중 흐름(09:00–15:30), 점선=전일 종가(위 빨강 면·아래 파랑 면), 점=기간 중 고가·저가 · 빨강 상승, 파랑 하락, 칠한 칸 ±3% 이상 · 오른쪽은 ETF 구성종목 중 시가총액 상위 5종목의 오늘 등락률</div></header>
+<div class="top">
+<section class="panel"><h2>숫자로 본 오늘</h2><div class="stats">
+<div class="stat"><span class="lbl">KODEX 200</span><span class="num dn">-4.77%</span></div>
+<div class="stat"><span class="lbl">KODEX 코스닥150</span><span class="num dn">-4.90%</span></div>
+<div class="stat"><span class="lbl">섹터 상승 / 하락</span><span class="num"><b class="up">0</b> / <b class="dn">22</b></span></div>
+<div class="stat"><span class="lbl">대표종목 상승 / 하락</span><span class="num"><b class="up">4</b> / <b class="dn">95</b></span></div>
+</div>
+<ul class="facts">
+<li><span class="k">시장 흐름</span> · 시장보다 강한 섹터 18개</li>
+<li><span class="k">강세</span>필수소비재 <b class="flat">+0.00%</b>, 게임 <b class="dn">-0.57%</b>, 경기소비재 <b class="dn">-1.10%</b></li>
+<li><span class="k">약세</span>코스닥 IT·반도체 <b class="dn">-7.02%</b>, 반도체 <b class="dn">-6.54%</b>, IT <b class="dn">-6.04%</b></li>
+<li><span class="k">큰 변동</span>심텍 <b class="dn">-7.92%</b>, 삼성에스디에스 <b class="dn">-7.58%</b>, 주성엔지니어링 <b class="dn">-7.06%</b>, 한미반도체 <b class="dn">-6.73%</b>, HD현대일렉트릭 <b class="dn">-6.69%</b>, 리노공업 <b class="dn">-6.63%</b></li>
+</ul></section>
+<section class="panel"><h2>오늘의 해석</h2><div class="comment"><p><b>대부분 섹터가 내렸습니다.</b> KODEX 200 <b class="dn">-4.77%</b>, 코스닥150 <b class="dn">-4.90%</b>로 코스피 대형주 쪽이 더 강했습니다. 23개 섹터 중 상승 0개, 하락 22개입니다. 시장 흐름: .</p>
+<h3>강세 섹터</h3><ul><li>필수소비재 <b class="flat">+0.00%</b>: 에이피알 <b class="dn">-5.12%</b>, 아모레퍼시픽 <b class="dn">-1.18%</b></li><li>게임 <b class="dn">-0.57%</b>: 펄어비스 <b class="dn">-3.72%</b>, 넷마블 <b class="dn">-1.52%</b></li><li>경기소비재 <b class="dn">-1.10%</b>: LG전자 <b class="dn">-4.96%</b>, 한진칼 <b class="dn">-2.01%</b></li></ul>
+<h3>약세 섹터</h3><ul><li>코스닥 IT·반도체 <b class="dn">-7.02%</b>: 심텍 <b class="dn">-7.92%</b>, 주성엔지니어링 <b class="dn">-7.06%</b></li><li>반도체 <b class="dn">-6.54%</b>: 심텍 <b class="dn">-7.92%</b>, 주성엔지니어링 <b class="dn">-7.06%</b></li><li>IT <b class="dn">-6.04%</b>: 삼성전기 <b class="dn">-6.32%</b>, SK스퀘어 <b class="dn">-5.54%</b></li></ul>
+<h3>섹터와 반대로 움직인 종목</h3><ul><li>삼성바이오로직스 <b class="up">+0.48%</b> (섹터 헬스케어 <b class="dn">-3.27%</b>)</li></ul>
+<p style="color:var(--muted);font-size:12px">오늘 해설은 데이터로 자동 작성되었습니다.</p></div></section>
+</div>
+<div class="grid"><div class="card">
+<div class="head"><span class="title">시장 전체</span><span class="etf">KODEX 200</span><span class="pct dn hl big">-4.77</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="시장 전체 흐름">
+<defs><clipPath id="u0"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d0"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,120.3 4.6,121.0 4.6,9.0" clip-path="url(#u0)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,120.3 4.6,121.0 4.6,9.0" clip-path="url(#d0)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,120.3 4.6,121.0"/>
+<circle class="dot up" cx="4.0" cy="120.3" r="3.2"><title>고가 09:00</title></circle>
+<circle class="dot dn" cx="4.6" cy="121.0" r="3.2"><title>저가 09:01</title></circle>
+</svg></div><div class="list"><div class="row muted">시장 전체</div></div></div>
+<div class="pat"></div>
+</div><div class="card">
+<div class="head"><span class="title">코스닥150</span><span class="etf">KODEX 코스닥150</span><span class="pct dn hl big">-4.90</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="코스닥150 흐름">
+<defs><clipPath id="u1"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d1"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,120.1 4.6,121.0 4.6,9.0" clip-path="url(#u1)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,120.1 4.6,121.0 4.6,9.0" clip-path="url(#d1)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,120.1 4.6,121.0"/>
+<circle class="dot up" cx="4.0" cy="120.1" r="3.2"><title>고가 09:00</title></circle>
+<circle class="dot dn" cx="4.6" cy="121.0" r="3.2"><title>저가 09:01</title></circle>
+</svg></div><div class="list"><div class="row"><span class="nm" title="알테오젠">알테오젠</span><span class="pct dn hl">-5.27</span></div><div class="row"><span class="nm" title="레인보우로보틱스">레인보우로보틱스</span><span class="pct dn hl">-4.32</span></div><div class="row"><span class="nm" title="에코프로비엠">에코프로비엠</span><span class="pct dn hl">-4.67</span></div><div class="row"><span class="nm" title="에코프로">에코프로</span><span class="pct dn hl">-4.56</span></div><div class="row"><span class="nm" title="주성엔지니어링">주성엔지니어링</span><span class="pct dn hl">-7.06</span></div></div></div>
+<div class="pat"></div>
+</div><div class="card">
+<div class="head"><span class="title">필수소비재</span><span class="etf">KODEX 필수소비재</span><span class="pct flat big">0.00</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130"></svg></div><div class="list"><div class="row"><span class="nm" title="KT&amp;G">KT&amp;G</span><span class="pct dn">-0.12</span></div><div class="row"><span class="nm" title="에이피알">에이피알</span><span class="pct dn hl">-5.12</span></div><div class="row"><span class="nm" title="삼양식품">삼양식품</span><span class="pct dn">-0.80</span></div><div class="row"><span class="nm" title="아모레퍼시픽">아모레퍼시픽</span><span class="pct dn">-1.18</span></div><div class="row"><span class="nm" title="오리온">오리온</span><span class="pct dn">-1.00</span></div></div></div>
+<div class="pat"></div>
+</div><div class="card">
+<div class="head"><span class="title">게임</span><span class="etf">TIGER K게임</span><span class="pct dn big">-0.57</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="게임 흐름">
+<defs><clipPath id="u3"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d3"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,121.0 4.0,9.0" clip-path="url(#u3)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,121.0 4.0,9.0" clip-path="url(#d3)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,121.0"/>
+<circle class="dot up" cx="4.0" cy="121.0" r="3.2"><title>고가 09:00</title></circle>
+<circle class="dot dn" cx="4.0" cy="121.0" r="3.2"><title>저가 09:00</title></circle>
+</svg></div><div class="list"><div class="row"><span class="nm" title="크래프톤">크래프톤</span><span class="pct dn">-0.89</span></div><div class="row"><span class="nm" title="NC">NC</span><span class="pct dn">-1.47</span></div><div class="row"><span class="nm" title="넷마블">넷마블</span><span class="pct dn">-1.52</span></div><div class="row"><span class="nm" title="펄어비스">펄어비스</span><span class="pct dn hl">-3.72</span></div><div class="row"><span class="nm" title="시프트업">시프트업</span><span class="pct dn">-1.21</span></div></div></div>
+<div class="pat"></div>
+</div><div class="card">
+<div class="head"><span class="title">경기소비재</span><span class="etf">KODEX 경기소비재</span><span class="pct dn big">-1.10</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="경기소비재 흐름">
+<defs><clipPath id="u4"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d4"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,121.0 4.0,9.0" clip-path="url(#u4)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,121.0 4.0,9.0" clip-path="url(#d4)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,121.0"/>
+<circle class="dot up" cx="4.0" cy="121.0" r="3.2"><title>고가 09:00</title></circle>
+<circle class="dot dn" cx="4.0" cy="121.0" r="3.2"><title>저가 09:00</title></circle>
+</svg></div><div class="list"><div class="row"><span class="nm" title="LG전자">LG전자</span><span class="pct dn hl">-4.96</span></div><div class="row"><span class="nm" title="한진칼">한진칼</span><span class="pct dn">-2.01</span></div><div class="row"><span class="nm" title="코웨이">코웨이</span><span class="pct up">0.38</span></div><div class="row"><span class="nm" title="영원무역">영원무역</span><span class="pct up">1.37</span></div><div class="row"><span class="nm" title="강원랜드">강원랜드</span><span class="pct dn">-0.51</span></div></div></div>
+<div class="pat"></div>
+</div><div class="card">
+<div class="head"><span class="title">보험</span><span class="etf">KODEX 보험</span><span class="pct dn big">-1.62</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="보험 흐름">
+<defs><clipPath id="u5"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d5"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,121.0 4.0,9.0" clip-path="url(#u5)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,121.0 4.0,9.0" clip-path="url(#d5)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,121.0"/>
+<circle class="dot up" cx="4.0" cy="121.0" r="3.2"><title>고가 09:00</title></circle>
+<circle class="dot dn" cx="4.0" cy="121.0" r="3.2"><title>저가 09:00</title></circle>
+</svg></div><div class="list"><div class="row"><span class="nm" title="삼성생명">삼성생명</span><span class="pct dn hl">-5.17</span></div><div class="row"><span class="nm" title="삼성화재">삼성화재</span><span class="pct dn">-1.59</span></div><div class="row"><span class="nm" title="DB손해보험">DB손해보험</span><span class="pct dn">-0.29</span></div><div class="row"><span class="nm" title="한화생명">한화생명</span><span class="pct dn">-1.65</span></div><div class="row"><span class="nm" title="현대해상">현대해상</span><span class="pct dn">-1.03</span></div></div></div>
+<div class="pat"></div>
+</div><div class="card">
+<div class="head"><span class="title">미디어·엔터</span><span class="etf">TIGER 미디어컨텐츠</span><span class="pct dn big">-1.88</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="미디어·엔터 흐름">
+<defs><clipPath id="u6"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d6"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,121.0 4.6,89.0 5.2,113.0 5.2,9.0" clip-path="url(#u6)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,121.0 4.6,89.0 5.2,113.0 5.2,9.0" clip-path="url(#d6)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,121.0 4.6,89.0 5.2,113.0"/>
+<circle class="dot up" cx="4.6" cy="89.0" r="3.2"><title>고가 09:01</title></circle>
+<circle class="dot dn" cx="4.0" cy="121.0" r="3.2"><title>저가 09:00</title></circle>
+</svg></div><div class="list"><div class="row"><span class="nm" title="하이브">하이브</span><span class="pct dn">-0.62</span></div><div class="row"><span class="nm" title="에스엠">에스엠</span><span class="pct dn">-1.81</span></div><div class="row"><span class="nm" title="JYP Ent.">JYP Ent.</span><span class="pct dn">-1.69</span></div><div class="row"><span class="nm" title="CJ ENM">CJ ENM</span><span class="pct dn">-0.63</span></div><div class="row"><span class="nm" title="와이지엔터테인먼트">와이지엔터테인먼트</span><span class="pct dn">-0.95</span></div></div></div>
+<div class="pat">시초 -2.02% · 등락 반복 · 중간 마감</div>
+</div><div class="card">
+<div class="head"><span class="title">운송</span><span class="etf">KODEX 운송</span><span class="pct dn big">-2.02</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="운송 흐름">
+<defs><clipPath id="u7"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d7"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,121.0 4.0,9.0" clip-path="url(#u7)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,121.0 4.0,9.0" clip-path="url(#d7)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,121.0"/>
+<circle class="dot up" cx="4.0" cy="121.0" r="3.2"><title>고가 09:00</title></circle>
+<circle class="dot dn" cx="4.0" cy="121.0" r="3.2"><title>저가 09:00</title></circle>
+</svg></div><div class="list"><div class="row"><span class="nm" title="HMM">HMM</span><span class="pct dn">-0.61</span></div><div class="row"><span class="nm" title="현대글로비스">현대글로비스</span><span class="pct dn">-1.36</span></div><div class="row"><span class="nm" title="대한항공">대한항공</span><span class="pct dn">-0.79</span></div><div class="row"><span class="nm" title="팬오션">팬오션</span><span class="pct dn">-1.91</span></div><div class="row"><span class="nm" title="롯데렌탈">롯데렌탈</span><span class="pct up">0.51</span></div></div></div>
+<div class="pat"></div>
+</div><div class="card">
+<div class="head"><span class="title">은행</span><span class="etf">KODEX 은행</span><span class="pct dn big">-2.02</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="은행 흐름">
+<defs><clipPath id="u8"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d8"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,104.2 4.6,100.5 5.2,121.0 5.2,9.0" clip-path="url(#u8)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,104.2 4.6,100.5 5.2,121.0 5.2,9.0" clip-path="url(#d8)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,104.2 4.6,100.5 5.2,121.0"/>
+<circle class="dot up" cx="4.6" cy="100.5" r="3.2"><title>고가 09:01</title></circle>
+<circle class="dot dn" cx="5.2" cy="121.0" r="3.2"><title>저가 09:02</title></circle>
+</svg></div><div class="list"><div class="row"><span class="nm" title="KB금융">KB금융</span><span class="pct dn">-2.73</span></div><div class="row"><span class="nm" title="신한지주">신한지주</span><span class="pct dn">-2.07</span></div><div class="row"><span class="nm" title="하나금융지주">하나금융지주</span><span class="pct dn">-2.55</span></div><div class="row"><span class="nm" title="우리금융지주">우리금융지주</span><span class="pct dn">-1.37</span></div><div class="row"><span class="nm" title="기업은행">기업은행</span><span class="pct dn">-1.54</span></div></div></div>
+<div class="pat">시초 -1.72% · 09:01 고점 후 밀림 · 저가권 마감</div>
+</div><div class="card">
+<div class="head"><span class="title">방산</span><span class="etf">PLUS K방산</span><span class="pct dn big">-2.15</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="방산 흐름">
+<defs><clipPath id="u9"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d9"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,121.0 4.6,96.0 4.6,9.0" clip-path="url(#u9)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,121.0 4.6,96.0 4.6,9.0" clip-path="url(#d9)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,121.0 4.6,96.0"/>
+<circle class="dot up" cx="4.6" cy="96.0" r="3.2"><title>고가 09:01</title></circle>
+<circle class="dot dn" cx="4.0" cy="121.0" r="3.2"><title>저가 09:00</title></circle>
+</svg></div><div class="list"><div class="row"><span class="nm" title="한화에어로스페이스">한화에어로스페이스</span><span class="pct dn">-0.14</span></div><div class="row"><span class="nm" title="한화오션">한화오션</span><span class="pct dn hl">-3.07</span></div><div class="row"><span class="nm" title="한화시스템">한화시스템</span><span class="pct dn">-1.47</span></div><div class="row"><span class="nm" title="한국항공우주">한국항공우주</span><span class="pct dn">-2.73</span></div><div class="row"><span class="nm" title="LIG디펜스앤에어로스페이스">LIG디펜스앤에어로스페이스</span><span class="pct dn">-2.12</span></div></div></div>
+<div class="pat"></div>
+</div><div class="card">
+<div class="head"><span class="title">자동차</span><span class="etf">KODEX 자동차</span><span class="pct dn big">-2.38</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="자동차 흐름">
+<defs><clipPath id="u10"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d10"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,116.0 4.6,121.0 4.6,9.0" clip-path="url(#u10)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,116.0 4.6,121.0 4.6,9.0" clip-path="url(#d10)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,116.0 4.6,121.0"/>
+<circle class="dot up" cx="4.0" cy="116.0" r="3.2"><title>고가 09:00</title></circle>
+<circle class="dot dn" cx="4.6" cy="121.0" r="3.2"><title>저가 09:01</title></circle>
+</svg></div><div class="list"><div class="row"><span class="nm" title="현대차">현대차</span><span class="pct dn hl">-3.62</span></div><div class="row"><span class="nm" title="기아">기아</span><span class="pct dn">-1.53</span></div><div class="row"><span class="nm" title="현대모비스">현대모비스</span><span class="pct dn hl">-3.89</span></div><div class="row"><span class="nm" title="한국타이어앤테크놀로지">한국타이어앤테크놀로지</span><span class="pct dn">-1.64</span></div><div class="row"><span class="nm" title="한온시스템">한온시스템</span><span class="pct dn">-2.50</span></div></div></div>
+<div class="pat"></div>
+</div><div class="card">
+<div class="head"><span class="title">에너지화학</span><span class="etf">KODEX 에너지화학</span><span class="pct dn big">-2.60</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="에너지화학 흐름">
+<defs><clipPath id="u11"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d11"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,113.4 4.6,121.0 4.6,9.0" clip-path="url(#u11)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,113.4 4.6,121.0 4.6,9.0" clip-path="url(#d11)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,113.4 4.6,121.0"/>
+<circle class="dot up" cx="4.0" cy="113.4" r="3.2"><title>고가 09:00</title></circle>
+<circle class="dot dn" cx="4.6" cy="121.0" r="3.2"><title>저가 09:01</title></circle>
+</svg></div><div class="list"><div class="row"><span class="nm" title="LG화학">LG화학</span><span class="pct dn hl">-3.08</span></div><div class="row"><span class="nm" title="SK이노베이션">SK이노베이션</span><span class="pct dn">-2.52</span></div><div class="row"><span class="nm" title="HD현대">HD현대</span><span class="pct dn">-2.24</span></div><div class="row"><span class="nm" title="S-Oil">S-Oil</span><span class="pct dn">-1.44</span></div><div class="row"><span class="nm" title="한화솔루션">한화솔루션</span><span class="pct dn hl">-5.56</span></div></div></div>
+<div class="pat"></div>
+</div><div class="card">
+<div class="head"><span class="title">2차전지</span><span class="etf">KODEX 2차전지산업</span><span class="pct dn hl big">-3.02</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="2차전지 흐름">
+<defs><clipPath id="u12"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d12"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,121.0 4.6,105.4 5.2,105.4 5.2,9.0" clip-path="url(#u12)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,121.0 4.6,105.4 5.2,105.4 5.2,9.0" clip-path="url(#d12)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,121.0 4.6,105.4 5.2,105.4"/>
+<circle class="dot up" cx="4.6" cy="105.4" r="3.2"><title>고가 09:01</title></circle>
+<circle class="dot dn" cx="4.0" cy="121.0" r="3.2"><title>저가 09:00</title></circle>
+</svg></div><div class="list"><div class="row"><span class="nm" title="LG에너지솔루션">LG에너지솔루션</span><span class="pct dn">-1.33</span></div><div class="row"><span class="nm" title="삼성SDI">삼성SDI</span><span class="pct dn hl">-4.44</span></div><div class="row"><span class="nm" title="POSCO홀딩스">POSCO홀딩스</span><span class="pct dn">-2.27</span></div><div class="row"><span class="nm" title="LG화학">LG화학</span><span class="pct dn hl">-3.08</span></div><div class="row"><span class="nm" title="포스코퓨처엠">포스코퓨처엠</span><span class="pct dn hl">-3.40</span></div></div></div>
+<div class="pat">시초 -3.51% · 09:00 저점 후 반등 · 고가권 마감</div>
+</div><div class="card">
+<div class="head"><span class="title">증권</span><span class="etf">KODEX 증권</span><span class="pct dn hl big">-3.02</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="증권 흐름">
+<defs><clipPath id="u13"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d13"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,92.7 4.6,121.0 5.2,121.0 5.2,9.0" clip-path="url(#u13)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,92.7 4.6,121.0 5.2,121.0 5.2,9.0" clip-path="url(#d13)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,92.7 4.6,121.0 5.2,121.0"/>
+<circle class="dot up" cx="4.0" cy="92.7" r="3.2"><title>고가 09:00</title></circle>
+<circle class="dot dn" cx="4.6" cy="121.0" r="3.2"><title>저가 09:01</title></circle>
+</svg></div><div class="list"><div class="row"><span class="nm" title="미래에셋증권">미래에셋증권</span><span class="pct dn hl">-5.70</span></div><div class="row"><span class="nm" title="NH투자증권">NH투자증권</span><span class="pct dn">-1.40</span></div><div class="row"><span class="nm" title="한국금융지주">한국금융지주</span><span class="pct dn">-2.72</span></div><div class="row"><span class="nm" title="삼성증권">삼성증권</span><span class="pct dn">-2.91</span></div><div class="row"><span class="nm" title="키움증권">키움증권</span><span class="pct dn hl">-3.53</span></div></div></div>
+<div class="pat">시초 -2.26% · 09:00 고점 후 밀림 · 저가권 마감</div>
+</div><div class="card">
+<div class="head"><span class="title">철강</span><span class="etf">KODEX 철강</span><span class="pct dn hl big">-3.09</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="철강 흐름">
+<defs><clipPath id="u14"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d14"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,112.1 4.6,121.0 4.6,9.0" clip-path="url(#u14)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,112.1 4.6,121.0 4.6,9.0" clip-path="url(#d14)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,112.1 4.6,121.0"/>
+<circle class="dot up" cx="4.0" cy="112.1" r="3.2"><title>고가 09:00</title></circle>
+<circle class="dot dn" cx="4.6" cy="121.0" r="3.2"><title>저가 09:01</title></circle>
+</svg></div><div class="list"><div class="row"><span class="nm" title="POSCO홀딩스">POSCO홀딩스</span><span class="pct dn">-2.27</span></div><div class="row"><span class="nm" title="고려아연">고려아연</span><span class="pct dn">-2.80</span></div><div class="row"><span class="nm" title="현대제철">현대제철</span><span class="pct dn">-2.88</span></div><div class="row"><span class="nm" title="풍산">풍산</span><span class="pct dn">-1.97</span></div><div class="row"><span class="nm" title="세아베스틸지주">세아베스틸지주</span><span class="pct dn hl">-3.68</span></div></div></div>
+<div class="pat"></div>
+</div><div class="card">
+<div class="head"><span class="title">건설</span><span class="etf">KODEX 건설</span><span class="pct dn hl big">-3.23</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="건설 흐름">
+<defs><clipPath id="u15"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d15"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,121.0 4.0,9.0" clip-path="url(#u15)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,121.0 4.0,9.0" clip-path="url(#d15)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,121.0"/>
+<circle class="dot up" cx="4.0" cy="121.0" r="3.2"><title>고가 09:00</title></circle>
+<circle class="dot dn" cx="4.0" cy="121.0" r="3.2"><title>저가 09:00</title></circle>
+</svg></div><div class="list"><div class="row"><span class="nm" title="삼성E&amp;A">삼성E&amp;A</span><span class="pct dn">-1.35</span></div><div class="row"><span class="nm" title="현대건설">현대건설</span><span class="pct dn hl">-4.23</span></div><div class="row"><span class="nm" title="대우건설">대우건설</span><span class="pct dn hl">-4.51</span></div><div class="row"><span class="nm" title="한전기술">한전기술</span><span class="pct dn hl">-4.18</span></div><div class="row"><span class="nm" title="GS건설">GS건설</span><span class="pct dn hl">-3.84</span></div></div></div>
+<div class="pat"></div>
+</div><div class="card">
+<div class="head"><span class="title">헬스케어</span><span class="etf">KODEX 헬스케어</span><span class="pct dn hl big">-3.27</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="헬스케어 흐름">
+<defs><clipPath id="u16"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d16"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,102.7 4.6,112.4 5.2,121.0 5.2,9.0" clip-path="url(#u16)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,102.7 4.6,112.4 5.2,121.0 5.2,9.0" clip-path="url(#d16)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,102.7 4.6,112.4 5.2,121.0"/>
+<circle class="dot up" cx="4.0" cy="102.7" r="3.2"><title>고가 09:00</title></circle>
+<circle class="dot dn" cx="5.2" cy="121.0" r="3.2"><title>저가 09:02</title></circle>
+</svg></div><div class="list"><div class="row"><span class="nm" title="삼성바이오로직스">삼성바이오로직스</span><span class="pct up">0.48</span></div><div class="row"><span class="nm" title="셀트리온">셀트리온</span><span class="pct dn">-1.35</span></div><div class="row"><span class="nm" title="알테오젠">알테오젠</span><span class="pct dn hl">-5.27</span></div><div class="row"><span class="nm" title="SK바이오팜">SK바이오팜</span><span class="pct dn">-2.91</span></div><div class="row"><span class="nm" title="한미약품">한미약품</span><span class="pct dn">-2.84</span></div></div></div>
+<div class="pat">시초 -2.74% · 09:00 고점 후 밀림 · 저가권 마감</div>
+</div><div class="card">
+<div class="head"><span class="title">인터넷·SW</span><span class="etf">TIGER 소프트웨어</span><span class="pct dn hl big">-4.07</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="인터넷·SW 흐름">
+<defs><clipPath id="u17"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d17"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,121.0 4.6,117.8 4.6,9.0" clip-path="url(#u17)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,121.0 4.6,117.8 4.6,9.0" clip-path="url(#d17)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,121.0 4.6,117.8"/>
+<circle class="dot up" cx="4.6" cy="117.8" r="3.2"><title>고가 09:01</title></circle>
+<circle class="dot dn" cx="4.0" cy="121.0" r="3.2"><title>저가 09:00</title></circle>
+</svg></div><div class="list"><div class="row"><span class="nm" title="NAVER">NAVER</span><span class="pct dn hl">-3.52</span></div><div class="row"><span class="nm" title="삼성에스디에스">삼성에스디에스</span><span class="pct dn hl">-7.58</span></div><div class="row"><span class="nm" title="카카오">카카오</span><span class="pct dn">-2.19</span></div><div class="row"><span class="nm" title="현대오토에버">현대오토에버</span><span class="pct dn hl">-3.71</span></div><div class="row"><span class="nm" title="크래프톤">크래프톤</span><span class="pct dn">-0.89</span></div></div></div>
+<div class="pat"></div>
+</div><div class="card">
+<div class="head"><span class="title">로봇</span><span class="etf">KODEX 로봇액티브</span><span class="pct dn hl big">-4.17</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="로봇 흐름">
+<defs><clipPath id="u18"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d18"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,121.0 4.6,115.2 5.2,120.1 5.2,9.0" clip-path="url(#u18)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,121.0 4.6,115.2 5.2,120.1 5.2,9.0" clip-path="url(#d18)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,121.0 4.6,115.2 5.2,120.1"/>
+<circle class="dot up" cx="4.6" cy="115.2" r="3.2"><title>고가 09:01</title></circle>
+<circle class="dot dn" cx="4.0" cy="121.0" r="3.2"><title>저가 09:00</title></circle>
+</svg></div><div class="list"><div class="row"><span class="nm" title="삼성전자">삼성전자</span><span class="pct dn hl">-4.66</span></div><div class="row"><span class="nm" title="현대모비스">현대모비스</span><span class="pct dn hl">-3.89</span></div><div class="row"><span class="nm" title="NAVER">NAVER</span><span class="pct dn hl">-3.52</span></div><div class="row"><span class="nm" title="LG전자">LG전자</span><span class="pct dn hl">-4.96</span></div><div class="row"><span class="nm" title="삼성에스디에스">삼성에스디에스</span><span class="pct dn hl">-7.58</span></div></div></div>
+<div class="pat">시초 -4.20% · 등락 반복 · 저가권 마감</div>
+</div><div class="card">
+<div class="head"><span class="title">조선·중공업</span><span class="etf">TIGER 200 중공업</span><span class="pct dn hl big">-4.44</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="조선·중공업 흐름">
+<defs><clipPath id="u19"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d19"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,119.6 4.6,121.0 4.6,9.0" clip-path="url(#u19)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,119.6 4.6,121.0 4.6,9.0" clip-path="url(#d19)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,119.6 4.6,121.0"/>
+<circle class="dot up" cx="4.0" cy="119.6" r="3.2"><title>고가 09:00</title></circle>
+<circle class="dot dn" cx="4.6" cy="121.0" r="3.2"><title>저가 09:01</title></circle>
+</svg></div><div class="list"><div class="row"><span class="nm" title="두산에너빌리티">두산에너빌리티</span><span class="pct dn hl">-4.70</span></div><div class="row"><span class="nm" title="HD현대중공업">HD현대중공업</span><span class="pct dn">-2.84</span></div><div class="row"><span class="nm" title="효성중공업">효성중공업</span><span class="pct dn hl">-5.16</span></div><div class="row"><span class="nm" title="HD한국조선해양">HD한국조선해양</span><span class="pct dn">-0.99</span></div><div class="row"><span class="nm" title="HD현대일렉트릭">HD현대일렉트릭</span><span class="pct dn hl">-6.69</span></div></div></div>
+<div class="pat"></div>
+</div><div class="card">
+<div class="head"><span class="title">코스닥 바이오</span><span class="etf">TIGER 코스닥150바이오테크</span><span class="pct dn hl big">-4.90</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="코스닥 바이오 흐름">
+<defs><clipPath id="u20"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d20"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,118.6 4.6,121.0 4.6,9.0" clip-path="url(#u20)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,118.6 4.6,121.0 4.6,9.0" clip-path="url(#d20)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,118.6 4.6,121.0"/>
+<circle class="dot up" cx="4.0" cy="118.6" r="3.2"><title>고가 09:00</title></circle>
+<circle class="dot dn" cx="4.6" cy="121.0" r="3.2"><title>저가 09:01</title></circle>
+</svg></div><div class="list"><div class="row"><span class="nm" title="알테오젠">알테오젠</span><span class="pct dn hl">-5.27</span></div><div class="row"><span class="nm" title="삼천당제약">삼천당제약</span><span class="pct dn hl">-4.50</span></div><div class="row"><span class="nm" title="HLB">HLB</span><span class="pct dn">-2.86</span></div><div class="row"><span class="nm" title="보로노이">보로노이</span><span class="pct dn hl">-5.03</span></div><div class="row"><span class="nm" title="휴젤">휴젤</span><span class="pct dn">-1.88</span></div></div></div>
+<div class="pat"></div>
+</div><div class="card">
+<div class="head"><span class="title">IT</span><span class="etf">TIGER 200 IT</span><span class="pct dn hl big">-6.04</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="IT 흐름">
+<defs><clipPath id="u21"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d21"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,116.5 4.6,119.2 5.2,121.0 5.2,9.0" clip-path="url(#u21)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,116.5 4.6,119.2 5.2,121.0 5.2,9.0" clip-path="url(#d21)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,116.5 4.6,119.2 5.2,121.0"/>
+<circle class="dot up" cx="4.0" cy="116.5" r="3.2"><title>고가 09:00</title></circle>
+<circle class="dot dn" cx="5.2" cy="121.0" r="3.2"><title>저가 09:02</title></circle>
+</svg></div><div class="list"><div class="row"><span class="nm" title="삼성전자">삼성전자</span><span class="pct dn hl">-4.66</span></div><div class="row"><span class="nm" title="SK하이닉스">SK하이닉스</span><span class="pct dn hl">-5.35</span></div><div class="row"><span class="nm" title="SK스퀘어">SK스퀘어</span><span class="pct dn hl">-5.54</span></div><div class="row"><span class="nm" title="삼성전기">삼성전기</span><span class="pct dn hl">-6.32</span></div><div class="row"><span class="nm" title="삼성SDI">삼성SDI</span><span class="pct dn hl">-4.44</span></div></div></div>
+<div class="pat">시초 -5.80% · 09:00 고점 후 밀림 · 저가권 마감</div>
+</div><div class="card">
+<div class="head"><span class="title">반도체</span><span class="etf">KODEX 반도체</span><span class="pct dn hl big">-6.54</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="반도체 흐름">
+<defs><clipPath id="u22"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d22"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,112.9 4.6,121.0 5.2,120.2 5.2,9.0" clip-path="url(#u22)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,112.9 4.6,121.0 5.2,120.2 5.2,9.0" clip-path="url(#d22)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,112.9 4.6,121.0 5.2,120.2"/>
+<circle class="dot up" cx="4.0" cy="112.9" r="3.2"><title>고가 09:00</title></circle>
+<circle class="dot dn" cx="4.6" cy="121.0" r="3.2"><title>저가 09:01</title></circle>
+</svg></div><div class="list"><div class="row"><span class="nm" title="삼성전자">삼성전자</span><span class="pct dn hl">-4.66</span></div><div class="row"><span class="nm" title="SK하이닉스">SK하이닉스</span><span class="pct dn hl">-5.35</span></div><div class="row"><span class="nm" title="한미반도체">한미반도체</span><span class="pct dn hl">-6.73</span></div><div class="row"><span class="nm" title="주성엔지니어링">주성엔지니어링</span><span class="pct dn hl">-7.06</span></div><div class="row"><span class="nm" title="심텍">심텍</span><span class="pct dn hl">-7.92</span></div></div></div>
+<div class="pat">시초 -6.08% · 09:00 고점 후 밀림 · 저가권 마감</div>
+</div><div class="card">
+<div class="head"><span class="title">코스닥 IT·반도체</span><span class="etf">TIGER 코스닥150IT</span><span class="pct dn hl big">-7.02</span></div>
+<div class="inner"><div class="chart"><svg class="spark" viewBox="0 0 240 130" role="img" aria-label="코스닥 IT·반도체 흐름">
+<defs><clipPath id="u23"><rect x="0" y="0" width="240" height="9.0"/></clipPath>
+<clipPath id="d23"><rect x="0" y="9.0" width="240" height="121.0"/></clipPath></defs>
+
+<polygon class="fill-up" points="4.0,9.0 4.0,117.4 4.6,121.0 4.6,9.0" clip-path="url(#u23)"/>
+<polygon class="fill-dn" points="4.0,9.0 4.0,117.4 4.6,121.0 4.6,9.0" clip-path="url(#d23)"/>
+<line class="base" x1="0" x2="240" y1="9.0" y2="9.0"/>
+<polyline class="ln dn" points="4.0,117.4 4.6,121.0"/>
+<circle class="dot up" cx="4.0" cy="117.4" r="3.2"><title>고가 09:00</title></circle>
+<circle class="dot dn" cx="4.6" cy="121.0" r="3.2"><title>저가 09:01</title></circle>
+</svg></div><div class="list"><div class="row"><span class="nm" title="주성엔지니어링">주성엔지니어링</span><span class="pct dn hl">-7.06</span></div><div class="row"><span class="nm" title="로보티즈">로보티즈</span><span class="pct dn hl">-4.39</span></div><div class="row"><span class="nm" title="심텍">심텍</span><span class="pct dn hl">-7.92</span></div><div class="row"><span class="nm" title="리노공업">리노공업</span><span class="pct dn hl">-6.63</span></div><div class="row"><span class="nm" title="이오테크닉스">이오테크닉스</span><span class="pct dn hl">-5.99</span></div></div></div>
+<div class="pat"></div>
+</div></div>
+<div class="foot">섹터 대표 ETF 기준 · 등락률은 전일 종가 대비 · 네이버증권 데이터 · 투자 권유가 아닌 참고용</div>
+</div></body></html>
