@@ -1,39 +1,39 @@
 002380 chart fmt=%Y%m%d status=200 len=35197
-002380 {} status=200 len=19863
-002380 {'page': 2} status=200 len=19863
-002380 {'pageNo': 2} status=200 len=19863
-002380 {'startIdx': 60} status=200 len=19863
-002380 {'offset': 60} status=200 len=19863
-002380 {'bizdate': '20260916'} status=200 len=19920
-002380 {'bizdate': '20260621'} status=200 len=20009
+002380 {} status=200 len=19867
+002380 {'page': 2} status=200 len=19867
+002380 {'pageNo': 2} status=200 len=19867
+002380 {'startIdx': 60} status=200 len=19867
+002380 {'offset': 60} status=200 len=19867
+002380 {'bizdate': '20260917'} status=200 len=19918
+002380 {'bizdate': '20260622'} status=200 len=20009
 002380 {'bizdate': '20260323'} status=200 len=19981
 002380 flows rows=240 oldest=2025-12-18 key=bizdate
 002380 prices=206 flows=240
 004000 chart fmt=%Y%m%d status=200 len=34423
-004000 {} status=200 len=19864
-004000 {'bizdate': '20260916'} status=200 len=19898
-004000 {'bizdate': '20260621'} status=200 len=19941
+004000 {} status=200 len=19862
+004000 {'bizdate': '20260917'} status=200 len=19894
+004000 {'bizdate': '20260622'} status=200 len=19941
 004000 {'bizdate': '20260323'} status=200 len=19927
 004000 flows rows=240 oldest=2025-12-18 key=bizdate
 004000 prices=206 flows=240
 093050 chart fmt=%Y%m%d status=200 len=34377
-093050 {} status=200 len=19790
-093050 {'bizdate': '20260916'} status=200 len=19747
-093050 {'bizdate': '20260621'} status=200 len=19849
+093050 {} status=200 len=19794
+093050 {'bizdate': '20260917'} status=200 len=19747
+093050 {'bizdate': '20260622'} status=200 len=19849
 093050 {'bizdate': '20260323'} status=200 len=19845
 093050 flows rows=240 oldest=2025-12-18 key=bizdate
 093050 prices=206 flows=240
-000640 chart fmt=%Y%m%d status=200 len=34492
-000640 {} status=200 len=19758
-000640 {'bizdate': '20260916'} status=200 len=19753
-000640 {'bizdate': '20260621'} status=200 len=19784
+000640 chart fmt=%Y%m%d status=200 len=34493
+000640 {} status=200 len=19762
+000640 {'bizdate': '20260917'} status=200 len=19753
+000640 {'bizdate': '20260622'} status=200 len=19784
 000640 {'bizdate': '20260323'} status=200 len=19862
 000640 flows rows=240 oldest=2025-12-18 key=bizdate
 000640 prices=206 flows=240
 006730 chart fmt=%Y%m%d status=200 len=34459
-006730 {} status=200 len=20023
-006730 {'bizdate': '20260916'} status=200 len=20037
-006730 {'bizdate': '20260621'} status=200 len=20088
+006730 {} status=200 len=20019
+006730 {'bizdate': '20260917'} status=200 len=20036
+006730 {'bizdate': '20260622'} status=200 len=20088
 006730 {'bizdate': '20260323'} status=200 len=20178
 006730 flows rows=240 oldest=2025-12-18 key=bizdate
 006730 prices=206 flows=240
