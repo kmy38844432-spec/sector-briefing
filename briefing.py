@@ -1,10 +1,14 @@
 """수집 → 해설 → 렌더 → 사이트 생성을 한 번에 실행한다 (GitHub Actions용).
 
-    python briefing.py day                  # 오늘이 거래일이 아니면 건너뜀
-    python briefing.py week
-    python briefing.py month --asof yesterday   # 매월 1일에 지난달 리포트
+    python briefing.py day                  # 마감된 최근 거래일들 중 빠졌거나 장중에 끊긴 날을 채움
+    python briefing.py day --asof 20261215  # 특정 거래일 다시 만들기
+    python briefing.py week                 # 마감된 최근 거래일이 속한 주
+    python briefing.py month                # 지난달 (매월 1일용)
+
+GitHub 예약 실행은 몇 시간씩 늦게 시작될 수 있어서, 실행 시각이 아니라 "이미 마감된 거래일"을 기준으로 삼는다.
 """
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -13,8 +17,10 @@ from datetime import datetime, timedelta, timezone
 
 import build_site
 import commentary
+import sector_flow
 
 BASE = os.path.dirname(os.path.abspath(__file__))
+REPORTS = os.path.join(BASE, "reports")
 KST = timezone(timedelta(hours=9))
 
 
@@ -32,6 +38,38 @@ def set_output(name, value):
             f.write(f"{name}={value}\n")
 
 
+def closed_days():
+    """분봉에 09:00부터 15:30 종가까지 다 있는(=마감된) 최근 거래일 목록, 오래된 순.
+    네이버 분봉은 약 6~7거래일치만 남아 있어서 그 안에서만 다시 만들 수 있다."""
+    first, last = {}, {}
+    for d, t, _ in sector_flow.minutes(sector_flow.SECTORS[0][1]):
+        first[d] = min(first.get(d, "9999"), t)
+        last[d] = max(last.get(d, ""), t)
+    return sorted(d for d in last if first[d] <= "0901" and last[d] >= "1530")
+
+
+def day_complete(day):
+    """저장된 일간 리포트가 장 마감까지 담고 있는지."""
+    path = os.path.join(REPORTS, f"day_{day}.json")
+    if not os.path.exists(path):
+        return False
+    with open(path, encoding="utf-8") as f:
+        pts = json.load(f)["cards"][0]["pts"]
+    return bool(pts) and pts[-1][2] >= "15:20"
+
+
+def make(period, asof, fresh_commentary=False):
+    info = run("--period", period, "--asof", asof)
+    stem = os.path.join(REPORTS, f"{period}_{info['KEY']}")
+    cpath = stem + "_commentary.html"
+    if os.path.exists(cpath) and not fresh_commentary and not os.environ.get("REGENERATE_COMMENTARY"):
+        print("기존 해설 유지:", cpath)  # 같은 기간을 다시 돌려도 손으로 고친 해설을 덮어쓰지 않는다
+    else:
+        commentary.write(stem + ".json", stem + ".txt", cpath)
+    run("--period", period, "--render", info["KEY"])
+    return info["KEY"]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("period", choices=["day", "week", "month"])
@@ -39,32 +77,40 @@ def main():
     a = ap.parse_args()
 
     today = datetime.now(KST)
-    args = ["--period", a.period]
-    if a.asof:
-        asof = (today - timedelta(days=1)).strftime("%Y%m%d") if a.asof == "yesterday" else a.asof
-        args += ["--asof", asof]
+    if a.asof == "yesterday":
+        a.asof = (today - timedelta(days=1)).strftime("%Y%m%d")
 
-    info = run(*args)
-    if a.period == "day" and info["LAST_TRADING_DAY"] != today.strftime("%Y%m%d"):
-        # 휴장일이거나 장 마감 전: 건너뛰지 않고 최근 거래일 기준으로 진행
-        print("오늘 거래일 데이터 없음 — 최근 거래일", info["LAST_TRADING_DAY"], "기준으로 진행")
-    if a.period == "week" and not a.asof:
-        last = datetime.strptime(info["LAST_TRADING_DAY"], "%Y%m%d")
-        if last.isocalendar()[:2] != today.isocalendar()[:2]:
-            print("이번 주는 거래일이 없음")
-            set_output("skipped", "true")
-            return
+    closed = closed_days()
+    if not closed:
+        print("마감된 거래일 데이터를 찾지 못함")
+        set_output("skipped", "true")
+        return
 
-    stem = os.path.join(BASE, "reports", f"{a.period}_{info['KEY']}")
-    cpath = stem + "_commentary.html"
-    if os.path.exists(cpath) and not os.environ.get("REGENERATE_COMMENTARY"):
-        print("기존 해설 유지:", cpath)  # 같은 기간을 다시 돌려도 손으로 고친 해설을 덮어쓰지 않는다
+    made = []
+    if a.period == "day":
+        if a.asof:
+            made.append(make("day", a.asof, fresh_commentary=True))
+        else:
+            for d in closed:
+                if day_complete(d):
+                    continue
+                # 빠졌거나 장중에 끊긴 리포트: 해설도 그 데이터로 다시 쓴다
+                print(f"{d}: 일간 리포트 생성")
+                made.append(make("day", d, fresh_commentary=True))
+    elif a.period == "week":
+        made.append(make("week", a.asof or closed[-1]))
     else:
-        commentary.write(stem + ".json", stem + ".txt", cpath)
-    run("--period", a.period, "--render", info["KEY"])
+        # 실행이 며칠 늦어져도 지난달을 만든다
+        prev_month_end = today.replace(day=1) - timedelta(days=1)
+        made.append(make("month", a.asof or prev_month_end.strftime("%Y%m%d")))
+
+    if not made:
+        print("새로 만들 리포트 없음 — 최근 거래일", closed[-1], "까지 모두 마감 데이터로 저장돼 있음")
+        set_output("skipped", "true")
+        return
     build_site.build()
     set_output("skipped", "false")
-    set_output("key", info["KEY"])
+    set_output("key", " ".join(made))
 
 
 if __name__ == "__main__":

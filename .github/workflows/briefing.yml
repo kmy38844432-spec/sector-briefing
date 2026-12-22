@@ -2,9 +2,14 @@ name: 섹터 브리핑
 
 on:
   schedule:
+    # GitHub 예약은 몇 시간씩 늦거나 빠질 수 있어 여러 번 걸어 둔다. 이미 만든 리포트는 건너뛴다.
     - cron: "10 7 * * 1-5"   # 일간: 평일 16:10 KST
+    - cron: "10 10 * * 1-5"  # 일간 예비: 평일 19:10 KST
+    - cron: "10 23 * * 0-4"  # 일간 예비: 다음날(월~금) 08:10 KST, 장 시작 전
     - cron: "40 7 * * 5"     # 주간: 금요일 16:40 KST
+    - cron: "40 0 * * 6"     # 주간 예비: 토요일 09:40 KST
     - cron: "0 0 1 * *"      # 월간: 매월 1일 09:00 KST (지난달)
+    - cron: "0 0 2 * *"      # 월간 예비: 매월 2일 09:00 KST
   workflow_dispatch:
     inputs:
       period:
@@ -13,7 +18,7 @@ on:
         options: [day, week, month]
         default: day
       asof:
-        description: "기준일 YYYYMMDD (비우면 최신)"
+        description: "기준일 YYYYMMDD (비우면: 일간=빠진 날 채우기, 주간=최근 주, 월간=지난달)"
         required: false
 
 permissions:
@@ -43,9 +48,9 @@ jobs:
         id: period
         run: |
           case "${{ github.event.schedule }}" in
-            "10 7 * * 1-5") echo "args=day" >> "$GITHUB_OUTPUT" ;;
-            "40 7 * * 5")   echo "args=week" >> "$GITHUB_OUTPUT" ;;
-            "0 0 1 * *")    echo "args=month --asof yesterday" >> "$GITHUB_OUTPUT" ;;
+            "10 7 * * 1-5"|"10 10 * * 1-5"|"10 23 * * 0-4") echo "args=day" >> "$GITHUB_OUTPUT" ;;
+            "40 7 * * 5"|"40 0 * * 6") echo "args=week" >> "$GITHUB_OUTPUT" ;;
+            "0 0 1 * *"|"0 0 2 * *") echo "args=month" >> "$GITHUB_OUTPUT" ;;
             *)
               args="${{ inputs.period }}"
               if [ -n "${{ inputs.asof }}" ]; then args="$args --asof ${{ inputs.asof }}"; fi
