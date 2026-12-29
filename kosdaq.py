@@ -1,13 +1,15 @@
 """코스닥 섹터 순환매 히트맵 (최근 5주, 주간·일간).
 
-섹터 등락률 = 구성종목 등락률의 단순평균. 네이버 일봉을 매번 처음부터 다시 받아 계산하므로,
-시간외 가격이 섞여 있을 수 있는 마지막 거래일 값도 다음 실행 때 확정 종가로 바뀐다.
+섹터 등락률 = 구성종목 등락률의 단순평균. 네이버 종목 일봉은 지난 날짜에도 시간외 가격이 섞여 있어서,
+KRX 정규장 시세(FinanceData/marcap, 1~2거래일 늦게 올라옴)를 먼저 쓰고 아직 없는 최근 날짜만 네이버로 채운다.
+매번 처음부터 다시 계산하므로 네이버로 채운 날도 KRX 시세가 올라오면 다음 실행 때 바뀐다.
 
     python kosdaq.py 20261229    # 그 날짜까지 수집해 reports/kosdaq.json 저장
 
 섹터·종목을 바꾸려면 SECTORS만 고치면 된다. (거래소 공식 업종 분류가 아니라 직접 고른 목록)
 """
 import html
+import io
 import json
 import os
 import re
@@ -50,6 +52,26 @@ def bars(code):
             re.findall(r'data="(\d{8})\|[^|]*\|[^|]*\|[^|]*\|([\d.]+)\|([\d.]+)"', r.text)]
 
 
+def krx(days):
+    """{날짜: {코드: (정규장 종가, 등락률, 거래대금)}}. KRX 전 종목 시세 공개 데이터."""
+    import pyarrow.compute as pc
+    import pyarrow.parquet as pq
+    from sector_flow import S
+    codes, out = {c for l in SECTORS.values() for c in l}, {}
+    start = datetime.strptime(days[0], "%Y%m%d")
+    for year in sorted({d[:4] for d in days}):
+        r = S.get(f"https://raw.githubusercontent.com/FinanceData/marcap/master/data/marcap-{year}.parquet", timeout=120)
+        if r.status_code == 404:  # 새해 첫 며칠은 파일이 아직 없을 수 있다
+            continue
+        r.raise_for_status()
+        t = pq.read_table(io.BytesIO(r.content), columns=["Code", "Date", "Close", "ChangesRatio", "Amount"])
+        t = t.filter(pc.greater_equal(t["Date"], start))
+        for x in t.to_pylist():
+            if x["Code"] in codes and x["ChangesRatio"] is not None:
+                out.setdefault(x["Date"].strftime("%Y%m%d"), {})[x["Code"]] = (x["Close"], x["ChangesRatio"], x["Amount"] or 0)
+    return out
+
+
 def week_of(day):
     return tuple(datetime.strptime(day, "%Y%m%d").isocalendar()[:2])
 
@@ -67,19 +89,33 @@ def update(last_day):
     if days[0] == cal[0]:
         raise RuntimeError("기준가로 쓸 이전 거래일이 없음")
 
+    try:
+        official = krx(days)
+    except Exception as e:
+        print("KRX 시세를 받지 못해 네이버 일봉만 사용:", repr(e))
+        official = {}
+
     def series(code):
-        """(일별 등락률, 일별 거래대금 근사치). 거래정지일은 직전 종가를 이어 쓴다."""
+        """(일별 등락률, 일별 거래대금[백만원]). 거래정지일은 직전 종가를 이어 쓴다."""
         by = {d: (c, v) for d, c, v in got[code]}
-        prev = None
+        prev = reg = None  # prev=네이버 직전 종가, reg=KRX 직전 정규장 종가(바로 전 거래일일 때만)
         chg, amt = [], []
         for d in cal:
             c, v = by.get(d, (prev, 0))
+            o = official.get(d, {}).get(code)
             if d in days:
-                if not c or not prev:
-                    return None
-                chg.append(round((c / prev - 1) * 100, 4))
-                amt.append(round(c * v / 1e6))
-            prev = c or prev
+                if o:
+                    chg.append(round(o[1], 4))
+                    amt.append(round(o[2] / 1e6))
+                else:
+                    if not c or not prev:
+                        return None
+                    own = (c / prev - 1) * 100
+                    vs = (c / reg - 1) * 100 if reg else own
+                    # 액면분할 등으로 네이버 수정주가와 KRX 종가의 기준이 다르면 네이버끼리 비교한다
+                    chg.append(round(vs if abs(vs - own) < 15 else own, 4))
+                    amt.append(round(c * v / 1e6))
+            prev, reg = c or prev, o[0] if o else None
         return chg, amt
 
     market = series("KOSDAQ")
@@ -96,8 +132,9 @@ def update(last_day):
         raise RuntimeError(f"종목 데이터 누락이 많음: {missing}")
     if missing:
         print("히트맵에서 제외된 종목(데이터 없음):", missing)
-    save({"days": days, "source": "네이버증권 일봉", "market": market[0], "stocks": stocks})
-    print("KOSDAQ_HEATMAP:", days[0], "~", days[-1], len(stocks), "종목")
+    confirmed = [d for d in days if len(official.get(d, {})) >= len(codes) * 0.9]
+    save({"days": days, "source": "KRX 일별 시세(FinanceData/marcap), 네이버증권", "provisional": [d for d in days if d not in confirmed], "market": market[0], "stocks": stocks})
+    print("KOSDAQ_HEATMAP:", days[0], "~", days[-1], len(stocks), "종목, KRX 확정:", confirmed[-1:] or "없음")
 
 
 def save(d):
@@ -226,6 +263,8 @@ def page_body(d):
                        for s, w, last, c in sorted(r["stocks"], key=lambda x: -x[3]))
         detail += f'<details><summary>{html.escape(n)}</summary>{grid([*wl, dl[-1] + " 하루", "누적"], body, "종목")}</details>'
     y = d["days"]
+    pv = d.get("provisional") or []
+    note = f" · {', '.join(md(x) for x in pv)}은 시간외 가격이 섞일 수 있는 잠정치로, KRX 시세가 올라오면 바뀝니다" if pv else ""
     return f'''<div class="wrap">
 <header><h1>코스닥 섹터 순환매 히트맵</h1>
 <div class="sub">{fmt(y[0])} ~ {fmt(y[-1])} · 단위 % · 빨강 상승, 파랑 하락 · 섹터 등락률은 구성종목 단순평균</div></header>
@@ -236,7 +275,7 @@ def page_body(d):
 <section class="hm-box" id="daily"><h2>일간 (오른쪽이 최근)</h2>{both(dl, rows, market, "day", 8)}</section>
 <section class="hm-box"><h2>거래대금 비중</h2><div class="sub" style="margin:0 0 8px">아래 섹터 전체의 거래대금(종가×거래량 근사) 중 비중. 진할수록 그 섹터의 평소보다 거래가 몰린 주</div>{grid(wl, share)}</section>
 <section class="hm-box"><h2>구성종목</h2>{detail}</section>
-<div class="foot">데이터: {html.escape(d["source"])} · 마지막 거래일은 시간외 가격이 섞일 수 있으며 다음 갱신 때 확정 종가로 바뀝니다 · 섹터와 종목은 직접 고른 목록이라 거래소 업종 분류와 다르고, 최근 많이 오른 종목이 포함돼 누적 수익률이 좋게 보일 수 있습니다 · 투자 권유가 아닌 참고용</div>
+<div class="foot">데이터: {html.escape(d["source"])}{note} · 섹터와 종목은 직접 고른 목록이라 거래소 업종 분류와 다르고, 최근 많이 오른 종목이 포함돼 누적 수익률이 좋게 보일 수 있습니다 · 투자 권유가 아닌 참고용</div>
 </div>
 <script>
 const ends=()=>document.querySelectorAll('#daily .hm-s').forEach(e=>e.scrollLeft=e.scrollWidth);ends();
