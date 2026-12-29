@@ -15,7 +15,7 @@ on:
       period:
         description: "기간"
         type: choice
-        options: [day, week, month]
+        options: [day, week, month, kosdaq]
         default: day
       asof:
         description: "기준일 YYYYMMDD (비우면: 일간=빠진 날 채우기, 주간=최근 주, 월간=지난달)"

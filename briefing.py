@@ -4,6 +4,7 @@
     python briefing.py day --asof 20261215  # 특정 거래일 다시 만들기
     python briefing.py week                 # 마감된 최근 거래일이 속한 주
     python briefing.py month                # 지난달 (매월 1일용)
+    python briefing.py kosdaq               # 코스닥 히트맵만 다시 만들기 (다른 실행에서도 함께 갱신됨)
 
 GitHub 예약 실행은 몇 시간씩 늦게 시작될 수 있어서, 실행 시각이 아니라 "이미 마감된 거래일"을 기준으로 삼는다.
 """
@@ -17,6 +18,7 @@ from datetime import datetime, timedelta, timezone
 
 import build_site
 import commentary
+import kosdaq
 import sector_flow
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -72,7 +74,7 @@ def make(period, asof, fresh_commentary=False):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("period", choices=["day", "week", "month"])
+    ap.add_argument("period", choices=["day", "week", "month", "kosdaq"])
     ap.add_argument("--asof", help="YYYYMMDD 또는 yesterday")
     a = ap.parse_args()
 
@@ -87,6 +89,12 @@ def main():
         return
 
     made = []
+    if a.period == "kosdaq":
+        kosdaq.update(closed[-1])  # 직접 실행했을 때는 실패를 그대로 드러낸다
+        build_site.build()
+        set_output("skipped", "false")
+        set_output("key", closed[-1])
+        return
     if a.period == "day":
         if a.asof:
             made.append(make("day", a.asof, fresh_commentary=True))
@@ -108,6 +116,10 @@ def main():
         print("새로 만들 리포트 없음 — 최근 거래일", closed[-1], "까지 모두 마감 데이터로 저장돼 있음")
         set_output("skipped", "true")
         return
+    try:
+        kosdaq.update(closed[-1])
+    except Exception as e:  # 히트맵이 실패해도 섹터 리포트는 배포한다 (히트맵은 직전 데이터 유지)
+        print("코스닥 히트맵 갱신 실패:", repr(e))
     build_site.build()
     set_output("skipped", "false")
     set_output("key", " ".join(made))

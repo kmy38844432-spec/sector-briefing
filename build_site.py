@@ -3,6 +3,7 @@
 site/index.html   최신 일간
 site/week.html    최신 주간
 site/month.html   최신 월간
+site/kosdaq.html  코스닥 섹터 순환매 히트맵
 site/archive.html 지난 리포트 목록
 site/r/*.html     리포트 원본
 """
@@ -15,7 +16,7 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 REPORTS = os.path.join(BASE, "reports")
 SITE = os.path.join(BASE, "site")
 LABEL = {"day": "일간", "week": "주간", "month": "월간"}
-PAGE = {"day": "index.html", "week": "week.html", "month": "month.html"}
+PAGE = {"day": "index.html", "week": "week.html", "month": "month.html", "kosdaq": "kosdaq.html"}
 KEY_RE = {"day": r"\d{8}", "week": r"\d{4}-W\d{2}", "month": r"\d{4}-\d{2}"}
 
 NAV_CSS = """<style>
@@ -28,7 +29,7 @@ NAV_CSS = """<style>
 
 
 def nav(active, prefix=""):
-    links = [("day", "일간"), ("week", "주간"), ("month", "월간"), ("archive", "지난 리포트")]
+    links = [("day", "일간"), ("week", "주간"), ("month", "월간"), ("kosdaq", "코스닥 히트맵"), ("archive", "지난 리포트")]
     items = "".join(
         f'<a href="{prefix}{"archive.html" if k == "archive" else PAGE[k]}"{" class=on" if k == active else ""}>{t}</a>'
         for k, t in links)
@@ -78,8 +79,29 @@ def build():
         sections.append(f"<section><h2>{LABEL[period]}</h2><ul>{links or '<li>없음</li>'}</ul></section>")
     with open(os.path.join(SITE, "archive.html"), "w", encoding="utf-8") as f:
         f.write(empty_page("archive", "".join(sections), title="지난 리포트"))
+    with open(os.path.join(SITE, PAGE["kosdaq"]), "w", encoding="utf-8") as f:
+        f.write(kosdaq_page())
     open(os.path.join(SITE, ".nojekyll"), "w").close()
     print("SITE:", SITE)
+
+
+def kosdaq_page():
+    """히트맵에 문제가 있어도 나머지 사이트는 그대로 배포되게 한다."""
+    title = "코스닥 섹터 순환매 히트맵"
+    try:
+        import kosdaq
+        from sector_flow import CSS
+        loaded = kosdaq.load_body()
+    except Exception as e:
+        print("코스닥 히트맵 렌더 실패:", repr(e))
+        loaded = None
+    if not loaded:
+        return empty_page("kosdaq", "아직 히트맵 데이터가 없습니다.", title=title)
+    css, body = loaded
+    return f'''<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&display=swap">
+<style>{CSS}{css}</style></head><body>{nav("kosdaq")}{body}</body></html>'''
 
 
 def empty_page(active, body, title="섹터 브리핑"):
